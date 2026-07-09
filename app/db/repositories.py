@@ -198,6 +198,30 @@ class ReminderRepository(BaseRepository):
         await self.session.flush()
         return True
 
+    async def list_pending_for_chat(self, chat_id: str) -> Sequence[Reminder]:
+        """
+        Pending reminders belonging to a chat (matched via metadata_json chat_id).
+        Filters in Python so it works on both PostgreSQL and SQLite. Used for bulk
+        operations so the agent never has to guess reminder ids.
+        """
+        stmt = select(Reminder).where(Reminder.status == "pending").order_by(Reminder.reminder_at.asc())
+        rows = (await self.session.execute(stmt)).scalars().all()
+        target = str(chat_id)
+        return [r for r in rows if str((r.metadata_json or {}).get("chat_id")) == target]
+
+    async def clear_pending_for_chat(self, chat_id: str) -> int:
+        """
+        Hard-delete all pending reminders for a chat. Returns how many were deleted.
+        Works off the DB's real rows (not caller-supplied ids), so 'clear my reminders'
+        can never act on a hallucinated id.
+        """
+        rows = await self.list_pending_for_chat(chat_id)
+        ids = [r.id for r in rows]
+        if ids:
+            await self.session.execute(delete(Reminder).where(Reminder.id.in_(ids)))
+            await self.session.flush()
+        return len(ids)
+
 class TimelineRepository(BaseRepository):
     async def record_turn(self, user_id: str, chat_id: str, message_id: str, turn_type: str, **kwargs) -> ConversationTimeline:
         turn = ConversationTimeline(

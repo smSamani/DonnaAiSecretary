@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from app.ai.case_resolver import CaseResolver
 from app.ai.extraction import ApplicationExtraction, ApplicationExtractor
 from app.memory.context_resolver import ContextResolution
+from app.tools.clear_reminders import ClearRemindersInput, ClearRemindersTool
 from app.tools.close_case import CloseCaseInput, CloseCaseTool, DeleteCaseInput, DeleteCaseTool
 from app.tools.create_reminder import CreateReminderInput, CreateReminderTool
 from app.tools.list_inventory import (
@@ -79,6 +80,13 @@ class ReminderActionArgs(BaseModel):
     action: Literal["mark_done", "cancel", "edit_time", "view_context", "delete"]
 
 
+class ClearRemindersArgs(BaseModel):
+    confirm_all: bool = Field(
+        default=True,
+        description="Delete ALL of the user's pending reminders in one operation.",
+    )
+
+
 class CloseCaseArgs(BaseModel):
     job_id: str
     status: str = "closed"
@@ -116,7 +124,8 @@ AGENT_TOOL_SPECS: List[AgentToolSpec] = [
     AgentToolSpec("save_application", "Save a new application or application note.", SaveApplicationArgs, True),
     AgentToolSpec("update_case", "Log an event and update fields on an existing job case.", UpdateCaseArgs, True),
     AgentToolSpec("create_reminder", "Create a reminder for the user.", CreateReminderArgs, True),
-    AgentToolSpec("reminder_action", "Act on a reminder.", ReminderActionArgs, True),
+    AgentToolSpec("reminder_action", "Act on ONE specific reminder by its id (mark done, cancel, edit time, delete).", ReminderActionArgs, True),
+    AgentToolSpec("clear_reminders", "Delete ALL of the user's pending reminders at once. Use this for 'delete/clear all my reminders' instead of deleting them one by one.", ClearRemindersArgs, True, True),
     AgentToolSpec("close_case", "Close an existing job case.", CloseCaseArgs, True),
     AgentToolSpec("delete_case", "Permanently delete an existing job case.", DeleteCaseArgs, True, True),
 ]
@@ -154,6 +163,8 @@ class AgentToolExecutor:
             return await self._create_reminder(args, context)
         if name == "reminder_action":
             return await self._reminder_action(args, context)
+        if name == "clear_reminders":
+            return await self._clear_reminders(args, context)
         if name == "close_case":
             return await self._close_case(args, context)
         if name == "delete_case":
@@ -271,16 +282,18 @@ class AgentToolExecutor:
                 target_job_id = uuid.UUID(str(target_job_id))
             except (TypeError, ValueError):
                 target_job_id = args.get("job_id")
+        tz_name = str(context.get("timezone") or "Europe/London")
+        time_text = _normalize_when_local_to_utc_iso(args.get("when_local"), tz_name)
         output = await CreateReminderTool(self.session_factory).execute(
             CreateReminderInput(
                 user_id=context["user_id"],
                 chat_id=context["chat_id"],
                 message_id=context["message_id"],
                 task=str(args.get("task") or "Reminder"),
-                time_text=str(args.get("when_local") or ""),
+                time_text=str(time_text or ""),
                 target_job_id=target_job_id,
                 source_summary=args.get("source_summary"),
-                timezone=str(context.get("timezone") or "Europe/London"),
+                timezone=tz_name,
             )
         )
         return _dataclass_to_json(output)
@@ -293,6 +306,16 @@ class AgentToolExecutor:
                 message_id=context["message_id"],
                 action_type=str(args.get("action") or "view_context"),
                 callback_reminder_id=str(args.get("reminder_id") or ""),
+            )
+        )
+        return _dataclass_to_json(output)
+
+    async def _clear_reminders(self, args, context):
+        output = await ClearRemindersTool(self.session_factory).execute(
+            ClearRemindersInput(
+                user_id=context["user_id"],
+                chat_id=context["chat_id"],
+                message_id=context["message_id"],
             )
         )
         return _dataclass_to_json(output)
@@ -319,6 +342,30 @@ class AgentToolExecutor:
             )
         )
         return _dataclass_to_json(output)
+
+
+def _normalize_when_local_to_utc_iso(when_local, tz_name: str):
+    """Interpret an LLM-provided local datetime as tz_name and return a UTC ISO string.
+
+    The agent is told to output `when_local` as a LOCAL ISO datetime (e.g. 2026-07-09T22:27:00);
+    a naive value is treated as local time in tz_name and converted to UTC so it is stored correctly.
+    Non-ISO / natural text is returned unchanged for the downstream parser to try.
+    """
+    from datetime import timezone as _tz
+    from zoneinfo import ZoneInfo
+
+    if not when_local:
+        return when_local
+    try:
+        dt = datetime.fromisoformat(str(when_local))
+    except (ValueError, TypeError):
+        return when_local
+    if dt.tzinfo is None:
+        try:
+            dt = dt.replace(tzinfo=ZoneInfo(tz_name))
+        except Exception:
+            dt = dt.replace(tzinfo=_tz.utc)
+    return dt.astimezone(_tz.utc).isoformat()
 
 
 def _dataclass_to_json(value: Any) -> Dict[str, Any]:

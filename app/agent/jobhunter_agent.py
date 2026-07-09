@@ -784,10 +784,22 @@ Avoid long blocky answers. Keep it clean and concise."""
                     if result.pending_workflow.get("status") == "awaiting_confirmation":
                         metadata["interrupt_type"] = "agent_write_approval"
 
+                # Only attach approval buttons when THIS turn is actually awaiting a
+                # confirmation. Otherwise stale buttons from a prior approval (kept in the
+                # per-chat checkpoint) would leak onto ordinary conversational replies.
+                is_awaiting_approval = bool(
+                    result.pending_workflow
+                    and result.pending_workflow.get("status") == "awaiting_confirmation"
+                )
+                buttons = (
+                    self._buttons_from_donna_state(result.state.get("buttons"))
+                    if is_awaiting_approval
+                    else []
+                )
                 agent_result = AgentResult(
                     success=True,
                     response_text=result.final_response or result.response_text,
-                    buttons=self._buttons_from_donna_state(result.state.get("buttons")),
+                    buttons=buttons,
                     metadata=metadata,
                 )
                 await self._record_donna_turn(request, agent_result.response_text)

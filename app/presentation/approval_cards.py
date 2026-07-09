@@ -48,9 +48,21 @@ def build_update_case_approval(approval_id: str, args: Dict[str, Any]) -> Tuple[
     return card, build_approval_keyboard(approval_id)
 
 
+def _friendly_when(when) -> str:
+    """Turn an ISO datetime into a readable local time; leave other text as-is."""
+    if not when:
+        return ""
+    try:
+        from datetime import datetime
+        dt = datetime.fromisoformat(str(when))
+        return dt.strftime("%A %d %b, %H:%M")
+    except (ValueError, TypeError):
+        return str(when)
+
+
 def build_reminder_approval(approval_id: str, args: Dict[str, Any]) -> Tuple[CardPayload, List[List[ButtonSpec]]]:
     task = args.get("task") or "this task"
-    when = args.get("when_local") or args.get("time_text")
+    when = _friendly_when(args.get("when_local") or args.get("time_text"))
     sections = [CardSection(title="Reminder", content=str(task))]
     if when:
         sections.append(CardSection(title="When", content=str(when)))
@@ -83,6 +95,16 @@ def build_delete_case_approval(approval_id: str, args: Dict[str, Any]) -> Tuple[
     return card, build_approval_keyboard(approval_id, destructive=True)
 
 
+def build_clear_reminders_approval(approval_id: str, args: Dict[str, Any]) -> Tuple[CardPayload, List[List[ButtonSpec]]]:
+    card = CardPayload(
+        title="🗑️ Clear ALL your reminders?",
+        sections=[CardSection(content="This permanently deletes every pending reminder you have. This cannot be undone.")],
+        footer=_confirm_footer(destructive=True),
+        style="approval_clear_reminders",
+    )
+    return card, build_approval_keyboard(approval_id, destructive=True)
+
+
 def build_delete_reminder_approval(approval_id: str, args: Dict[str, Any]) -> Tuple[CardPayload, List[List[ButtonSpec]]]:
     card = CardPayload(
         title="🗑️ Delete this reminder?",
@@ -101,6 +123,7 @@ _DISPATCH = {
     "close_case": (build_close_case_approval, False),
     "delete_case": (build_delete_case_approval, True),
     "delete_reminder": (build_delete_reminder_approval, True),
+    "clear_reminders": (build_clear_reminders_approval, True),
 }
 
 

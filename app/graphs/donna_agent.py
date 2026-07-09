@@ -5,6 +5,7 @@ import json
 import logging
 import re
 import sys
+from datetime import datetime
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, TypedDict
 
@@ -35,6 +36,28 @@ chat — do not call a tool speculatively.
 Read tools may run immediately. Any save, update, close, delete, reminder creation, or reminder
 mutation will be approval-gated by the system. Do not claim a write happened until the tool
 observation says it succeeded.
+
+REMINDERS — critical:
+- To CREATE a reminder, a company or case is NOT required. If the user asks for a plain reminder
+  ("remind me tomorrow at 9am to email the recruiter"), immediately propose create_reminder with the
+  task and time and job_id=None. Do NOT interrogate the user about which company it is. Only set a
+  job_id when the user clearly names a company you can resolve; if they mention a company you cannot
+  find, STILL create the reminder without a link rather than asking a question about it.
+- TIME: always pass `when_local` as an ISO-8601 LOCAL datetime you compute from the "Current local
+  date and time" given above — e.g. 2026-07-09T22:27:00. Understand casual English/Persian/Finglish
+  times: sobh = morning/AM, zohr = noon, asr = afternoon, shab = night/PM, emshab = tonight,
+  farda = tomorrow, pas-farda = day after tomorrow, and weekday names (shanbe, yekshanbe, ... or
+  Monday…). "10:27 shab" = 22:27 today; "farda 9 sobh" = tomorrow 09:00. NEVER tell the user you
+  cannot understand the time — infer the single most reasonable absolute datetime and propose it for
+  confirmation. Only ask about the time if the user truly gave none at all.
+- Either propose a concrete action (which the system shows as an approval card with buttons) OR ask a
+  short plain question — never both. If you are only asking the user something, do NOT also propose a
+  tool; just reply with the question.
+- To delete/clear ALL reminders ("delete all my reminders", "clear my list", "hamaro pak kon"),
+  call `clear_reminders` ONCE. Never delete them one by one, and never invent reminder ids.
+- To act on ONE specific reminder (delete/cancel/mark done a single one), you must use its REAL id.
+  If you do not already have it from the conversation, FIRST call `list_inventory` with kind="reminders"
+  to get the real ids, then act on the right one. NEVER guess or fabricate a reminder id.
 Prefer explicit company names over active context. If the target case is unclear, resolve it or ask.
 When a just-saved or updated case includes a clear future next_action and next_action_at_local,
 propose one case-linked create_reminder with that task, date/time, and job_id. Never propose one
@@ -278,8 +301,36 @@ class DonnaAgentHarness:
         graph.add_edge("persistence", END)
         return graph.compile(checkpointer=self.checkpointer) if self.checkpointer else graph.compile()
 
+    def _now_context(self, state: DonnaAgentState) -> str:
+        from zoneinfo import ZoneInfo
+        tz_name = str(state.get("timezone") or getattr(self.config, "app_timezone", "Europe/London") or "Europe/London")
+        try:
+            now = datetime.now(ZoneInfo(tz_name))
+        except Exception:
+            now = datetime.now()
+            tz_name = "Europe/London"
+        return (
+            f"Current local date and time is {now.strftime('%Y-%m-%dT%H:%M')} "
+            f"({now.strftime('%A')}), timezone {tz_name}. Resolve every time/date the user gives "
+            "relative to THIS reference."
+        )
+
     async def _context_retrieval_node(self, state: DonnaAgentState) -> DonnaAgentState:
-        messages = [SystemMessage(content=DONNA_AGENT_SYSTEM_PROMPT)]
+        state = dict(state)
+        # Fresh message turn: clear transient per-turn fields so nothing leaks from a prior
+        # turn's checkpointed state (this node runs only on new messages, never on an approval
+        # resume, which re-enters at the interrupt node).
+        state["buttons"] = []
+        state["pending_workflow"] = None
+        state["pending_tool_call"] = None
+        state["approval_required"] = False
+        state["interrupt_type"] = None
+        state["interrupt_payload"] = None
+        state["auto_reminder_candidate"] = None
+        state["force_stop"] = False
+        state["tool_result"] = None
+        state["final_response"] = ""
+        messages = [SystemMessage(content=DONNA_AGENT_SYSTEM_PROMPT), SystemMessage(content=self._now_context(state))]
         for turn in self.conversation_history[-12:]:
             content = str(turn.get("content") or "").strip()
             if not content:

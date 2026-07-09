@@ -730,8 +730,50 @@ Avoid long blocky answers. Keep it clean and concise."""
                 self._donna_extractor = ApplicationExtractor()
         return self._donna_extractor
 
+    async def _handle_reminder_card_action(self, request: AgentRequest) -> AgentResult:
+        """Handle the Mark Done / Cancel / Edit Time buttons on a delivered reminder card.
+
+        These are simple direct actions, NOT agent approvals — routing them into the agent
+        graph made 'Mark Done' land on the approval-reject path. We run them through the
+        reminder tool directly so the reminder is actually completed/cancelled (and thus
+        drops out of the pending list).
+        """
+        from app.tools.reminder_actions import ReminderActionTool, ReminderActionInput
+
+        card_action = str(request.metadata.get("callback_action") or "").lower()
+        reminder_id = str(
+            request.metadata.get("callback_reminder_id")
+            or request.metadata.get("callback_target_id")
+            or ""
+        )
+        if card_action == "edit_time":
+            return AgentResult(success=True, response_text="Sure — when should I move it to? Just tell me the new time.")
+        if not reminder_id or not self.session_factory:
+            return AgentResult(success=True, response_text="I couldn't tell which reminder that was — mind trying again?")
+
+        action_type = {"done": "mark_done", "cancel": "cancel", "delete": "delete"}.get(card_action, card_action)
+        out = await ReminderActionTool(self.session_factory).execute(
+            ReminderActionInput(
+                user_id=request.user_id,
+                chat_id=request.chat_id,
+                message_id=request.message_id,
+                action_type=action_type,
+                callback_reminder_id=reminder_id,
+            )
+        )
+        if out.success and action_type == "mark_done":
+            text = "Done — checked off your list. ✅ One less thing to think about."
+        elif out.success and action_type in {"cancel", "delete"}:
+            text = "Consider it gone. That reminder's off your list."
+        else:
+            text = "Hmm, I couldn't update that reminder just now. Try again in a moment?"
+        return AgentResult(success=True, response_text=text, metadata={"reminder_action": action_type})
+
     async def _handle_with_donna_graph(self, request: AgentRequest) -> AgentResult:
         if getattr(self.config, "use_donna_agent", False):
+            # Reminder-card buttons are direct actions, not agent approvals.
+            if request.metadata.get("callback_domain") == "rem":
+                return await self._handle_reminder_card_action(request)
             try:
                 from app.ai.case_resolver import CaseResolver
                 from app.graphs.donna_agent import create_donna_agent_harness

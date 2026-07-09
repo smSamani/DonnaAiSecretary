@@ -1,11 +1,37 @@
 from typing import Optional, List, Dict, Any
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
 from app.db.repositories import JobRepository, ReminderRepository, ContactRepository
 from app.db.models import Job, Reminder
+
+
+def _friendly_reminder_time(dt, tz_name: str = "Europe/London") -> str:
+    """UTC-stored reminder time -> a short, readable local string (Today/Tomorrow/weekday)."""
+    if not dt:
+        return "no time set"
+    try:
+        tz = ZoneInfo(tz_name)
+        aware = dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        local = aware.astimezone(tz)
+        today = datetime.now(tz).date()
+        delta = (local.date() - today).days
+        if delta == 0:
+            day = "Today"
+        elif delta == 1:
+            day = "Tomorrow"
+        elif delta == -1:
+            day = "Yesterday"
+        elif 1 < delta < 7:
+            day = local.strftime("%A")
+        else:
+            day = local.strftime("%a %d %b")
+        return f"{day} at {local.strftime('%H:%M')}"
+    except Exception:
+        return str(dt)
 
 @dataclass
 class ListOpenApplicationsInput:
@@ -129,6 +155,7 @@ class ListRemindersTool:
                         "id": str(r.id),
                         "company": comp,
                         "task": r.task,
+                        "when": _friendly_reminder_time(r.reminder_at),
                         "time": r.reminder_at.isoformat() if r.reminder_at else None,
                         "status": r.status,
                         "contact": r.contact_name,

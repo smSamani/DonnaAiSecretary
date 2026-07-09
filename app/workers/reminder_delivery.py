@@ -10,13 +10,18 @@ If a send fails, `delivered_at` stays NULL and the reminder is retried on the ne
 """
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Callable, Optional
 
 from app.db.repositories import ReminderRepository, JobRepository
 from app.presentation.reminder_summary_cards import build_reminder_due_card
 
 logger = logging.getLogger(__name__)
+
+# Escalation ladder for a reminder that is delivered but never marked done:
+#   deliver → (NUDGE_AFTER) nudge → (FINAL_AFTER) final re-ask → stop.
+NUDGE_AFTER = timedelta(minutes=2)
+FINAL_AFTER = timedelta(minutes=30)
 
 
 class ReminderDeliveryWorker:
@@ -82,25 +87,66 @@ class ReminderDeliveryWorker:
                 break
 
     async def tick(self) -> int:
-        """Deliver one batch of due reminders. Returns how many were delivered."""
+        """
+        Process one batch of active reminders. Returns how many messages were sent.
+        Escalation ladder for a reminder that stays pending (not marked done):
+          1. deliver at its due time,
+          2. a nudge NUDGE_AFTER minutes later,
+          3. one final re-ask NUDGE_AFTER + FINAL_AFTER later,
+          4. then stop — no more messages.
+        Marking done cancels all of this automatically (it leaves the pending set).
+        """
         now = datetime.now(timezone.utc)
         async with self.session_factory() as session:
-            due = await ReminderRepository(session).list_due(now, limit=self.batch_size)
+            active = await ReminderRepository(session).list_active(now, limit=self.batch_size)
 
-        delivered = 0
-        for reminder in due:
+        sent = 0
+        for reminder in active:
             try:
-                if await self._deliver_one(reminder):
-                    delivered += 1
+                if await self._process_one(reminder, now):
+                    sent += 1
             except Exception:
                 # One bad reminder must never block the rest of the batch.
-                logger.warning("Failed to deliver one reminder safely; will retry next tick.")
-        return delivered
+                logger.warning("Reminder escalation step failed safely; will retry next tick.")
+        return sent
 
-    async def _deliver_one(self, reminder) -> bool:
+    async def _process_one(self, reminder, now) -> bool:
+        meta = getattr(reminder, "metadata_json", None) or {}
+        stage = int(meta.get("esc_stage", 0))
+        delivered_at = self._aware(getattr(reminder, "delivered_at", None))
+        reminder_at = self._aware(getattr(reminder, "reminder_at", None))
+
+        # 1) First delivery.
+        if delivered_at is None:
+            if reminder_at is not None and reminder_at <= now:
+                if await self._send(reminder, intro=None):
+                    await self._save_stage(reminder.id, stage=0, last_at=now, delivered_at=now)
+                    return True
+            return False
+
+        last_at = self._parse(meta.get("esc_last_at")) or delivered_at
+
+        # 2) Nudge, NUDGE_AFTER after delivery.
+        if stage == 0 and now >= last_at + NUDGE_AFTER:
+            if await self._send(reminder, intro="👋 Quick nudge — this is still on your list:"):
+                await self._save_stage(reminder.id, stage=1, last_at=now)
+                return True
+            return False
+
+        # 3) Final re-ask, FINAL_AFTER after the nudge.
+        if stage == 1 and now >= last_at + FINAL_AFTER:
+            if await self._send(reminder, intro="⏰ Last reminder on this one — I'll leave it with you after this:"):
+                await self._save_stage(reminder.id, stage=2, last_at=now)
+                return True
+            return False
+
+        # stage >= 2 → escalation finished; stay silent.
+        return False
+
+    async def _send(self, reminder, intro=None) -> bool:
         chat_id = self.chat_resolver(reminder)
         if not chat_id:
-            logger.warning("No chat_id resolved for a due reminder; skipping (not marking delivered).")
+            logger.warning("No chat_id resolved for a reminder; skipping.")
             return False
 
         job = None
@@ -111,21 +157,38 @@ class ReminderDeliveryWorker:
 
         card = build_reminder_due_card(reminder, job, tz_name=self.tz_name)
         text, markup = self._render(card)
+        if intro:
+            text = f"{intro}\n\n{text}"
 
         kwargs = {}
         if markup is not None:
             kwargs["reply_markup"] = markup
-
-        # Send directly via the bot so a failure raises and we do NOT mark delivered.
+        # Send directly so a failure raises and we do NOT advance the stage.
         await self.bot.send_message(chat_id=int(chat_id), text=text, **kwargs)
+        return True
 
-        # Success -> stamp delivered_at exactly once, in its own committed transaction.
+    async def _save_stage(self, reminder_id, *, stage, last_at, delivered_at=None) -> None:
         async with self.session_factory() as session:
             async with session.begin():
-                await ReminderRepository(session).mark_delivered(
-                    reminder.id, datetime.now(timezone.utc)
+                await ReminderRepository(session).set_escalation(
+                    reminder_id, stage=stage, last_at=last_at, delivered_at=delivered_at
                 )
-        return True
+
+    @staticmethod
+    def _aware(dt):
+        if dt is None:
+            return None
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+    @staticmethod
+    def _parse(value):
+        if not value:
+            return None
+        try:
+            dt = datetime.fromisoformat(str(value))
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except (ValueError, TypeError):
+            return None
 
     def _render(self, card):
         """Return (text, markup) reusing TelegramDelivery's pure helpers when available."""

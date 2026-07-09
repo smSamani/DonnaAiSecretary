@@ -174,6 +174,40 @@ class ReminderRepository(BaseRepository):
         result = await self.session.execute(stmt)
         return result.scalars().all()
 
+    async def list_active(self, now: datetime, limit: int = 50) -> Sequence[Reminder]:
+        """
+        Pending reminders the worker may act on: either due-and-not-yet-delivered (first send)
+        OR already delivered (candidates for follow-up nudges/escalation). Oldest first.
+        """
+        stmt = (
+            select(Reminder)
+            .where(and_(
+                Reminder.status == "pending",
+                or_(Reminder.reminder_at <= now, Reminder.delivered_at.is_not(None)),
+            ))
+            .order_by(Reminder.reminder_at.asc())
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return result.scalars().all()
+
+    async def set_escalation(
+        self, reminder_id: uuid.UUID, *, stage: int, last_at: datetime, delivered_at: Optional[datetime] = None
+    ) -> Optional[dict]:
+        """Persist the nudge/escalation stage + timestamp in the reminder metadata."""
+        rem = await self.get_reminder(reminder_id)
+        if rem is None:
+            return None
+        meta = dict(rem.metadata_json or {})
+        meta["esc_stage"] = int(stage)
+        meta["esc_last_at"] = last_at.isoformat()
+        values: Dict[str, Any] = {"metadata_json": meta}
+        if delivered_at is not None:
+            values["delivered_at"] = delivered_at
+        await self.session.execute(update(Reminder).where(Reminder.id == reminder_id).values(**values))
+        await self.session.flush()
+        return meta
+
     async def mark_delivered(self, reminder_id: uuid.UUID, delivered_at: datetime) -> Optional[Reminder]:
         """
         Stamp delivered_at after a successful proactive send. Leaves status='pending'

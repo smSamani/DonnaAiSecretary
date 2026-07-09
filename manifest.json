@@ -1,0 +1,77 @@
+{
+  "pack_name": "ai_secretary_v3_sprints_05_to_12_pack",
+  "created_at": "2026-07-06T15:30:57.170950+00:00",
+  "purpose": "Complete Markdown sprint/task execution pack from Sprint 05 to Sprint 12 for JobHuntingAiSecretary V3",
+  "target_project_path": "/Users/soroushsamani/Desktop/Github Projects/Ai Secretary",
+  "current_sprint": "sprints/sprint_05_db_persistence",
+  "current_task": "sprints/sprint_05_db_persistence/TASK_013_DATABASE_MODELS.md",
+  "sprints": {
+    "05": [
+      "TASK_013_DATABASE_MODELS.md",
+      "TASK_014_ALEMBIC_MIGRATIONS.md",
+      "TASK_015_DATABASE_SESSION.md",
+      "TASK_016_REPOSITORIES.md",
+      "TASK_017_IDEMPOTENCY_AND_ACTION_HISTORY.md",
+      "TASK_018_DB_SMOKE_TESTS.md"
+    ],
+    "06": [
+      "TASK_019_READ_APPLICATION_MEMORY_TOOL.md",
+      "TASK_020_SAVE_APPLICATION_NOTE_TOOL.md",
+      "TASK_021_CREATE_REMINDER_TOOL_REAL.md",
+      "TASK_022_REMINDER_ACTION_TOOL_REAL.md",
+      "TASK_023_LIST_INVENTORY_TOOLS.md",
+      "TASK_024_TOOL_INTEGRATION_TESTS.md"
+    ],
+    "07": [
+      "TASK_025_BASE_GRAPH_STATE.md",
+      "TASK_026_WORKFLOW_RUNNER.md",
+      "TASK_027_SAVE_NOTE_GRAPH_REAL.md",
+      "TASK_028_REMINDER_GRAPH_REAL.md",
+      "TASK_029_REMINDER_ACTION_GRAPH_REAL.md",
+      "TASK_030_READ_MEMORY_GRAPH_REAL.md",
+      "TASK_031_INTERRUPT_RESUME_TESTS.md"
+    ],
+    "08": [
+      "TASK_032_TELEGRAM_APP_STARTUP.md",
+      "TASK_033_TELEGRAM_HANDLERS_TRANSPORT_ONLY.md",
+      "TASK_034_CALLBACKS_AND_BUTTONS.md",
+      "TASK_035_REPLY_CONTEXT_CAPTURE.md",
+      "TASK_036_DELIVERY_AND_CLEANUP.md",
+      "TASK_037_TELEGRAM_RESILIENCE.md",
+      "TASK_038_TELEGRAM_INTEGRATION_TESTS.md"
+    ],
+    "09": [
+      "TASK_039_CARD_PAYLOAD_CONTRACT.md",
+      "TASK_040_NOTE_CARDS.md",
+      "TASK_041_REMINDER_CARDS.md",
+      "TASK_042_ACTION_CARDS.md",
+      "TASK_043_ANSWER_CARDS.md",
+      "TASK_044_ERROR_AND_CLARIFICATION_CARDS.md",
+      "TASK_045_PRESENTATION_TESTS.md"
+    ],
+    "10": [
+      "TASK_046_CONTEXT_SWITCH_TEST_SUITE.md",
+      "TASK_047_IDEMPOTENCY_TEST_SUITE.md",
+      "TASK_048_SECRET_SCAN.md",
+      "TASK_049_ERROR_HANDLING_AND_LOGGING.md",
+      "TASK_050_DEPENDENCY_AND_VERSION_CHECK.md",
+      "TASK_051_RUN_ALL_DEBUG_CHECKS.md"
+    ],
+    "11": [
+      "TASK_052_END_TO_END_SAVE_NOTE.md",
+      "TASK_053_END_TO_END_READ_MEMORY.md",
+      "TASK_054_END_TO_END_REMINDER_CREATE.md",
+      "TASK_055_END_TO_END_MARK_DONE.md",
+      "TASK_056_REPLY_CONTEXT_E2E.md",
+      "TASK_057_BETA_ACCEPTANCE_REVIEW.md"
+    ],
+    "12": [
+      "TASK_058_RUNTIME_CONFIGURATION_REVIEW.md",
+      "TASK_059_HEALTH_CHECKS.md",
+      "TASK_060_LOCAL_RUNBOOK.md",
+      "TASK_061_PRODUCTION_RUNBOOK.md",
+      "TASK_062_BACKUP_AND_RECOVERY_NOTES.md",
+      "TASK_063_BETA_RELEASE_TAG.md"
+    ]
+  }
+}

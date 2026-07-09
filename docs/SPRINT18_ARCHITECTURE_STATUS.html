@@ -1,0 +1,528 @@
+<title>Sprint 18 — Architecture Status</title>
+<meta name="description" content="وضعیت معماری Donna: چی کار می‌کنه، چی ساخته شده ولی وصل نیست، چی هنوز مونده" />
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --bg-grid: #e7e2d6;
+    --surface: #ffffff;
+    --surface-2: #faf8f3;
+    --ink: #221f1a;
+    --muted: #6b6355;
+    --border: #ddd6c6;
+    --accent: #3a6ea5;
+    --accent-ink: #1f4066;
+
+    --wired: #2f7d4f;
+    --wired-bg: #e3f2e7;
+    --wired-border: #a9d3b7;
+
+    --partial: #b5790f;
+    --partial-bg: #fbf0dc;
+    --partial-border: #e8c98a;
+
+    --todo: #a5432f;
+    --todo-bg: #f7e6e0;
+    --todo-border: #e3b6a6;
+
+    --font-ui: "IRANSansStatus", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181b;
+      --bg-grid: #1c2125;
+      --surface: #1b2024;
+      --surface-2: #20262a;
+      --ink: #eae6dc;
+      --muted: #8d9198;
+      --border: #2c3338;
+      --accent: #6fa3d8;
+      --accent-ink: #a9cbea;
+
+      --wired: #5fbf85;
+      --wired-bg: #17281e;
+      --wired-border: #2c4c37;
+
+      --partial: #e0ab4a;
+      --partial-bg: #2c2413;
+      --partial-border: #4a3c1e;
+
+      --todo: #e08268;
+      --todo-bg: #2c1a15;
+      --todo-border: #4a2c22;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14181b; --bg-grid: #1c2125; --surface: #1b2024; --surface-2: #20262a;
+    --ink: #eae6dc; --muted: #8d9198; --border: #2c3338; --accent: #6fa3d8; --accent-ink: #a9cbea;
+    --wired: #5fbf85; --wired-bg: #17281e; --wired-border: #2c4c37;
+    --partial: #e0ab4a; --partial-bg: #2c2413; --partial-border: #4a3c1e;
+    --todo: #e08268; --todo-bg: #2c1a15; --todo-border: #4a2c22;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f1ea; --bg-grid: #e7e2d6; --surface: #ffffff; --surface-2: #faf8f3;
+    --ink: #221f1a; --muted: #6b6355; --border: #ddd6c6; --accent: #3a6ea5; --accent-ink: #1f4066;
+    --wired: #2f7d4f; --wired-bg: #e3f2e7; --wired-border: #a9d3b7;
+    --partial: #b5790f; --partial-bg: #fbf0dc; --partial-border: #e8c98a;
+    --todo: #a5432f; --todo-bg: #f7e6e0; --todo-border: #e3b6a6;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0 / 100% 28px,
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    direction: rtl;
+    line-height: 1.7;
+    padding: 40px 20px 80px;
+  }
+  a { color: var(--accent); }
+
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    direction: ltr;
+    text-align: right;
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-self: flex-end;
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .lede {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 62ch;
+  }
+
+  /* ---------- Stat strip ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat .n {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat .label { font-size: 13.5px; color: var(--muted); }
+  .stat.wired { border-top: 3px solid var(--wired); }
+  .stat.wired .n { color: var(--wired); }
+  .stat.partial { border-top: 3px solid var(--partial); }
+  .stat.partial .n { color: var(--partial); }
+  .stat.todo { border-top: 3px solid var(--todo); }
+  .stat.todo .n { color: var(--todo); }
+
+  /* ---------- Legend ---------- */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+  .legend .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .legend .wired { background: var(--wired-bg); border-color: var(--wired-border); color: var(--wired); }
+  .legend .partial { background: var(--partial-bg); border-color: var(--partial-border); color: var(--partial); }
+  .legend .todo { background: var(--todo-bg); border-color: var(--todo-border); color: var(--todo); }
+  .legend .wire {
+    display: inline-block; width: 22px; height: 0; border-top-width: 2.5px; border-top-style: solid;
+  }
+  .legend .wired .wire { border-color: var(--wired); }
+  .legend .partial .wire { border-top-style: dashed; border-color: var(--partial); }
+  .legend .todo .wire { border-top-style: dotted; border-color: var(--todo); }
+
+  /* ---------- Sections ---------- */
+  .section {
+    margin-bottom: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .section-head .tag {
+    font-family: var(--font-mono);
+    direction: ltr;
+    font-size: 11.5px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+  .rows { display: flex; flex-direction: column; }
+  .row {
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    gap: 14px;
+    align-items: start;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .row:first-child { border-top: none; }
+
+  /* wire connector column: literal visual for "is it wired" */
+  .wireline {
+    height: 100%;
+    min-height: 22px;
+    width: 2.5px;
+    justify-self: center;
+    border-right-width: 2.5px;
+    border-right-style: solid;
+  }
+  .row.wired .wireline { border-color: var(--wired); border-right-style: solid; }
+  .row.partial .wireline { border-color: var(--partial); border-right-style: dashed; }
+  .row.todo .wireline { border-color: var(--todo); border-right-style: dotted; }
+
+  .row .name {
+    font-family: var(--font-mono);
+    direction: ltr;
+    text-align: right;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .row .desc {
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .row .desc code {
+    font-family: var(--font-mono);
+    direction: ltr;
+    unicode-bidi: embed;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 12.5px;
+  }
+  .status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    align-self: center;
+  }
+  .row.wired .status-pill { background: var(--wired-bg); color: var(--wired); border: 1px solid var(--wired-border); }
+  .row.partial .status-pill { background: var(--partial-bg); color: var(--partial); border: 1px solid var(--partial-border); }
+  .row.todo .status-pill { background: var(--todo-bg); color: var(--todo); border: 1px solid var(--todo-border); }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  footer code {
+    font-family: var(--font-mono);
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+  }
+
+  @media (max-width: 620px) {
+    .stats { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 16px 1fr; }
+    .row .status-pill { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">sprint 18 · donna architecture</span>
+    <h1>الان کجاییم؟ چی وصله، چی نیست</h1>
+    <p class="lede">نقشهٔ وضعیت واقعی کد — هر خط یعنی یک قطعه از سیستم. رنگ و نوع خط سیم نشون می‌ده که آیا واقعاً به بقیهٔ سیستم وصله، فقط ساخته شده ولی بلااستفادس، یا هنوز اصلاً وجود نداره.</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat wired">
+      <span class="n">16</span>
+      <span class="label">✅ ساخته و وصل — همین الان کار می‌کنه</span>
+    </div>
+    <div class="stat partial">
+      <span class="n">4</span>
+      <span class="label">🟡 ساخته شده ولی به هیچ‌جا وصل نیست</span>
+    </div>
+    <div class="stat todo">
+      <span class="n">11</span>
+      <span class="label">🔴 هنوز ساخته نشده — تسک‌های اسپرینت ۱۸</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="chip wired"><span class="wire"></span> سیم پیوسته = وصل و فعال</span>
+    <span class="chip partial"><span class="wire"></span> سیم چین‌دار = ساخته شده، شل وصله</span>
+    <span class="chip todo"><span class="wire"></span> سیم نقطه‌چین = هنوز سیم‌کشی نشده</span>
+  </div>
+
+  <!-- ================= TRANSPORT ================= -->
+  <section class="section">
+    <div class="section-head">
+      <h2>📡 تراسپورت تلگرام</h2>
+      <span class="tag">app/transport/</span>
+    </div>
+    <div class="rows">
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">telegram_app.py</span><span class="desc">یک پولر، دریافت پیام و کال‌بک، احراز هویت کاربر مجاز.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">telegram_delivery.py</span><span class="desc">ارسال پاسخ، کارت، و دکمه به کاربر.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AGENT CORE ================= -->
+  <section class="section">
+    <div class="section-head">
+      <h2>🧠 هستهٔ ایجنت</h2>
+      <span class="tag">app/graphs/donna_graph.py</span>
+    </div>
+    <div class="rows">
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">Router / DonnaPlanner + LLM</span><span class="desc">هر پیام رو دسته‌بندی می‌کنه و <b>فقط یک</b> اکشن انتخاب می‌کنه.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">conversation_timeline</span><span class="desc">حافظهٔ مکالمه — دونا یادش می‌مونه قبلاً چی گفتیم.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">مکالمهٔ معمولی</span><span class="desc">چت طبیعی، فارسی/فینگلیش/انگلیسی، با حافظه.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">Bounded Tool-Calling Agent</span><span class="desc">جایگزین روتر تک‌اکشنی — یک LLM که تو یک نوبت می‌تونه چند ابزار پشت‌سرهم صدا بزنه (با سقف تکرار).</span></div>
+        <span class="status-pill">TASK 005</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INTELLIGENCE ================= -->
+  <section class="section">
+    <div class="section-head">
+      <h2>🔍 لایهٔ هوشمندی / استخراج</h2>
+      <span class="tag">app/ai/</span>
+    </div>
+    <div class="rows">
+      <div class="row partial">
+        <div class="wireline"></div>
+        <div><span class="name">extraction.py</span><span class="desc">فقط یک دیتاکلاس خالیه — هیچ LLM ای پشتش نیست، جایی هم صداش نمی‌کنه.</span></div>
+        <span class="status-pill">بلااستفاده</span>
+      </div>
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">context_resolver.py</span><span class="desc">فقط شرکت صریح / ریپلای / اکتیو — نه alias، نه معنایی.</span></div>
+        <span class="status-pill">فعال (محدود)</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">استخراج واقعی با LLM</span><span class="desc">از روی متن آگهی شغلی، شرکت/رول/لوکیشن/نیازمندی‌ها رو دربیاره.</span></div>
+        <span class="status-pill">TASK 002</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">Case Resolver هوشمند</span><span class="desc">پیدا کردن خودکار «این پیام مال کدوم شرکته» با alias + جستجوی معنایی + LLM.</span></div>
+        <span class="status-pill">TASK 004</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TOOLS ================= -->
+  <section class="section">
+    <div class="section-head">
+      <h2>🛠️ ابزارهای مجاز</h2>
+      <span class="tag">app/tools/</span>
+    </div>
+    <div class="rows">
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">save_application_note.py</span><span class="desc">غنی‌ترین ابزار — Job + Contact + JobEvent + Chunk، ایدمپوتنت.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">create_reminder.py</span><span class="desc">ساخت یادآور دستی.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">reminder_actions.py</span><span class="desc">Mark Done / Cancel.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">list_inventory / read_application_memory</span><span class="desc">لیست کیس‌های باز، مرور حافظهٔ ساده.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">update_case</span><span class="desc">لاگ کردن فالو-آپ (ایمیل/تماس) روی کیس درست + آپدیت فیلدها.</span></div>
+        <span class="status-pill">TASK 003</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">close_case / delete_case</span><span class="desc">بستن یا حذف یک کیس (با تأیید).</span></div>
+        <span class="status-pill">TASK 003</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">delete_reminder</span><span class="desc">حذف واقعی یادآور (نه فقط کنسل نرم).</span></div>
+        <span class="status-pill">TASK 003</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APPROVAL ================= -->
+  <section class="section">
+    <div class="section-head">
+      <h2>✋ تأیید انسانی (Human-in-the-loop)</h2>
+      <span class="tag">app/presentation/buttons.py</span>
+    </div>
+    <div class="rows">
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">Confirm / Cancel یادآور</span><span class="desc">فقط برای یادآور — کار می‌کنه.</span></div>
+        <span class="status-pill">فعال</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">کارت‌های تأیید سناریویی</span><span class="desc">دکمهٔ اختصاصی برای هر نوع نوشتن: ذخیره، آپدیت، بستن، حذف.</span></div>
+        <span class="status-pill">TASK 008</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROACTIVE ================= -->
+  <section class="section">
+    <div class="section-head">
+      <h2>⏰ ارسال پیشگیرانه (این بزرگ‌ترین خلأست)</h2>
+      <span class="tag">app/workers/</span>
+    </div>
+    <div class="rows">
+      <div class="row partial">
+        <div class="wireline"></div>
+        <div><span class="name">ReminderRepository.list_pending()</span><span class="desc">کوئری یادآورهای سررسیده وجود داره، ولی <b>هیچ‌جا صداش نمی‌زنن</b>.</span></div>
+        <span class="status-pill">بلااستفاده</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">Background Worker</span><span class="desc">هیچ زمان‌بندی/تایمری در کل پروژه نیست. بدون این، ربات فقط واکنشیه و <b>فیزیکاً نمی‌تونه</b> سر وقت پیام بده.</span></div>
+        <span class="status-pill">TASK 001</span>
+      </div>
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">delivered_at + خلاصهٔ کیس</span><span class="desc">ارسال دقیقاً یک‌بار + خلاصهٔ شغل مرتبط تو پیام یادآوری.</span></div>
+        <span class="status-pill">TASK 001</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STREAMING ================= -->
+  <section class="section">
+    <div class="section-head">
+      <h2>💬 استریم</h2>
+      <span class="tag">LangGraph astream</span>
+    </div>
+    <div class="rows">
+      <div class="row todo">
+        <div class="wireline"></div>
+        <div><span class="name">astream + ادیت تدریجی پیام تلگرام</span><span class="desc">هیچ استفاده‌ای از استریم در کل کد نیست.</span></div>
+        <span class="status-pill">TASK 007</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DB ================= -->
+  <section class="section">
+    <div class="section-head">
+      <h2>🗄️ دیتابیس</h2>
+      <span class="tag">app/db/models.py</span>
+    </div>
+    <div class="rows">
+      <div class="row wired">
+        <div class="wireline"></div>
+        <div><span class="name">Job / JobEvent / Reminder</span><span class="desc">فیلدهای غنی از قبل آماده‌ست (status, location, next_action, job_id روی Reminder).</span></div>
+        <span class="status-pill">آماده</span>
+      </div>
+      <div class="row partial">
+        <div class="wireline"></div>
+        <div><span class="name">JobAlias / JobChunk (pgvector)</span><span class="desc">جدول ساخته شده، ولی هیچ کدی توش نمی‌نویسه یا ازش می‌خونه.</span></div>
+        <span class="status-pill">بلااستفاده</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    منبع کامل تسک‌ها: <code>sprints/sprint_18_intelligent_agent_and_proactive_delivery/</code> · معماری حاکم: <code>docs/ARCHITECTURE_LOCK.md</code> (v2)
+  </footer>
+
+</div>

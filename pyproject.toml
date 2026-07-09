@@ -1,0 +1,35 @@
+[project]
+name = "ai-secretary"
+version = "3.0.0"
+description = "JobHuntingAiSecretary V3"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain",
+    "langchain-google-genai",
+    "google-genai",
+    "langgraph",
+    "langgraph-checkpoint-postgres",
+    "pydantic",
+    "pydantic-settings",
+    "sqlalchemy",
+    "alembic",
+    "aiogram",
+    "fastapi",
+    "uvicorn",
+    "asyncpg",
+    "psycopg2-binary",
+    "pgvector",
+    "greenlet",
+    "python-dateutil",
+    "aiosqlite"
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-cov", "pytest-asyncio"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

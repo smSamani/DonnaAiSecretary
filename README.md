@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🕵️‍♀️ Donna — AI Job-Hunting Secretary
+# 🕵️‍♀️ Donna — Personal AI Secretary
 
 **A production-grade, conversational AI agent that tracks your job applications, remembers every case, and proactively reminds you to follow up — all from Telegram, in English, Persian, or Finglish, by text or voice.**
 

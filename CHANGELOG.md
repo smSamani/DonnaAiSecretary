@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.0.0-beta.1 — 2026-12-03
+## v2.0.0 — 2026-12-03
 
 A complete rebuild of Donna AI Secretary for model-driven, human-reviewed personal assistance.
 
@@ -22,7 +22,7 @@ A complete rebuild of Donna AI Secretary for model-driven, human-reviewed person
 - Reminder Done now completes directly and stops notifications; no redundant second approval required.
 - Reminder alerts have bounded repeats and a separate notice lifecycle.
 - Cost reservations, usage settlement and model configuration are explicit; prices remain operator-provided estimates.
-- README redesigned to include system architecture, illustrations, setup and honest beta limitations.
+- README redesigned to include system architecture, illustrations, setup and documented limitations.
 
 ### Verification
 - 158/158 offline tests passed against a new disposable PostgreSQL database; no live credentials or Telegram needed.

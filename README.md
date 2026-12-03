@@ -4,14 +4,14 @@
   <img src="docs/assets/donna-banner.png" alt="Donna AI Secretary" width="100%">
 </p>
 
-[![Release](https://img.shields.io/badge/release-v2.0.0--beta.1-8b5cf6)](https://github.com/smSamani/DonnaAiSecretary/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.0-8b5cf6)](https://github.com/smSamani/DonnaAiSecretary/releases)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![Tests](https://img.shields.io/badge/offline%20tests-158%20passing-15803d)
 ![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
 
 Donna is a personal AI secretary for Telegram. It keeps your job-search notes, follow-ups, tasks and reminders connected, remembers earlier conversations, and asks before changing important records. Unlike a chat interface that loses track of details between messages, Donna keeps structured state alongside the conversation.
 
-## What's new in v2.0.0-beta.1
+## What's new in v2.0.0
 
 This is a ground-up rebuild of the original Donna, with the same purpose but a new runtime and storage architecture.
 
@@ -132,7 +132,7 @@ The embedding-enabled benchmark used 1,000 fictional cases, 1,000 historical eve
 
 Live test scripts and evaluation harnesses are intended for synthetic data only. They require separate opt-in, credentials and a disposable test database. They are not part of the offline suite.
 
-## Beta limitations
+## Current limitations
 
 - Natural-language extraction is model-dependent. Incorrectly inferred dates or times are still possible; review cards before approval.
 - The agenda is built from Donna's own reminder records, not a calendar. Duration-based conflict detection and external calendar synchronization are not yet implemented.

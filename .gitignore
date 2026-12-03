@@ -1,39 +1,11 @@
-# Secrets / environment
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-
-# Backups / dumps
-*.dump
-*.tgz
-*.tar.gz
-
-# Python
 .venv/
-venv/
 __pycache__/
-*.pyc
-*.pyo
 .pytest_cache/
-.mypy_cache/
-*.egg-info/
-build/
-dist/
-
-# Databases / logs / temp
-*.db
-*.sqlite
-*.sqlite3
+*.pyc
 *.log
-scratchpad/
-tmp_*.db
 
-# OS / editor
-.DS_Store
-.idea/
-.vscode/
-
-# Local agent settings (keep project-level .claude config, ignore local overrides)
-.claude/settings.local.json
+# Generated evaluation database, contains only synthetic data, not tracked.
+evals/*.dump

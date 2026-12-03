@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="870" viewBox="0 0 1440 870">
+<defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M2 2 L10 6 L2 10" fill="none" stroke="#292823" stroke-width="1.5" stroke-linecap="round"/></marker><style>
+text{font-family:"Comic Sans MS", "Chalkboard SE", system-ui,sans-serif;fill:#292823} .head{font-size:36px;font-weight:700}.sub{font-size:18px;fill:#6b6259}.label{font-size:22px;font-weight:600}.detail{font-size:15px;fill:#665f57}.note{font-size:16px;fill:#9a4e30}.box{stroke:#2c2b27;stroke-width:2.2;stroke-dasharray:8 6;fill:#fffdf8;stroke-linecap:round}.link{stroke:#292823;stroke-width:2.4;fill:none;stroke-linecap:round;marker-end:url(#arrow)}.accent{fill:#bd6842;stroke:#9a4e30;stroke-width:1.5}.tag{font-size:15px;fill:#84634b}</style></defs>
+<rect x="3" y="3" width="1434" height="864" rx="25" fill="#faf7ee" stroke="#e5dfd2" stroke-width="2"/>
+<text x="56" y="62" class="head">How Donna works</text><text x="58" y="91" class="sub">A conversational agent with durable memory and human-controlled actions</text>
+<text x="60" y="145" class="tag">01 / CONVERSATION</text><path class="link" d="M840 165 V132 H170 V154"/><text x="491" y="125" text-anchor="middle" class="note">reply / clarification</text>
+<rect x="56" y="165" width="228" height="155" rx="22" class="box"/><text x="170" y="204" text-anchor="middle" class="label">Telegram</text>
+<path d="M138 226 L201 213 L173 268 L165 246 L138 226 Z" fill="#8cbdcf" stroke="#336d82" stroke-width="2"/><path d="M165 246 L201 213" fill="none" stroke="#336d82" stroke-width="2"/>
+<text x="170" y="297" text-anchor="middle" class="detail">messages · replies · taps</text>
+<rect x="345" y="165" width="275" height="155" rx="22" class="box"/><text x="482" y="204" text-anchor="middle" class="label">Turn controller</text>
+<path d="M455 223 h55 v37 h-31 l-10 10 v-10 h-14z" fill="#eed4b9" stroke="#9b6746" stroke-width="2" stroke-linejoin="round"/><path d="M465 235 h34 m-34 10 h25" stroke="#9b6746" stroke-width="2" stroke-linecap="round"/>
+<text x="482" y="297" text-anchor="middle" class="detail">batch · dedupe · reply anchor</text>
+<rect x="681" y="165" width="318" height="155" rx="22" class="box"/><text x="840" y="204" text-anchor="middle" class="label">Agent + context</text>
+<path d="M818 258 q-17-5-13-19 q-4-14 12-17 q7-12 22-7 q16-6 23 8 q16 0 15 15 q6 14-12 20 q-4 10-23 7 q-20 3-24-7" fill="#eed4b9" stroke="#9b6746" stroke-width="2"/><path d="M840 217 v47 m-17-39 q-8 9 3 16 m30-17 q10 9-1 16 m-29 7 q-7 8 6 12 m22-12 q7 7-2 13" fill="none" stroke="#9b6746" stroke-width="2"/>
+<text x="840" y="297" text-anchor="middle" class="detail">Agents SDK · typed intent · LLM</text>
+<rect x="1062" y="165" width="322" height="155" rx="22" class="box"/><text x="1223" y="204" text-anchor="middle" class="label">Read-only tools</text>
+<circle cx="1215" cy="235" r="17" fill="#b7d0c1" stroke="#567b68" stroke-width="2"/><path d="M1226 248 l18 18" stroke="#567b68" stroke-width="5" stroke-linecap="round"/>
+<text x="1223" y="297" text-anchor="middle" class="detail">agenda · search · cases · history</text>
+<path class="link" d="M285 242 H335"/><path class="link" d="M621 242 H671"/><path class="link" d="M1000 232 H1052"/><path class="link" d="M1060 278 H1007"/>
+<text x="60" y="394" class="tag">02 / APPROVAL &amp; MEMORY</text>
+<rect x="56" y="419" width="300" height="160" rx="22" class="box"/><text x="206" y="458" text-anchor="middle" class="label">User review</text><rect x="165" y="477" width="37" height="32" rx="8" fill="#b7d0c1" stroke="#567b68"/><path d="M174 492 l8 8 12-16" stroke="#567b68" stroke-width="3" fill="none"/><rect x="212" y="477" width="37" height="32" rx="8" fill="#e9c6b3" stroke="#9a4e30"/><path d="M222 486 l16 14 m0-14 l-16 14" stroke="#9a4e30" stroke-width="2"/>
+<text x="206" y="548" text-anchor="middle" class="detail">approve · cancel · clarify</text>
+<rect x="418" y="419" width="286" height="160" rx="22" class="box"/><text x="561" y="458" text-anchor="middle" class="label">Typed proposals</text>
+<rect x="540" y="477" width="42" height="43" rx="4" fill="#eed4b9" stroke="#9b6746" stroke-width="2"/><path d="M549 487 h24 m-24 10 h24 m-24 10 h16" stroke="#9b6746" stroke-width="2"/>
+<text x="561" y="548" text-anchor="middle" class="detail">separate tasks · validate dates</text>
+<rect x="766" y="419" width="274" height="160" rx="22" class="box"/><text x="903" y="458" text-anchor="middle" class="label">Safe writer</text><path d="M883 489 v-5 a20 20 0 0 1 40 0 v5" stroke="#9b6746" stroke-width="3" fill="none"/><rect x="877" y="489" width="52" height="31" rx="5" fill="#eed4b9" stroke="#9b6746" stroke-width="2"/><circle cx="903" cy="501" r="3" fill="#9b6746"/>
+<text x="903" y="548" text-anchor="middle" class="detail">transaction · scope · audit</text>
+<rect x="1102" y="419" width="282" height="160" rx="22" class="box"/><text x="1243" y="458" text-anchor="middle" class="label">PostgreSQL</text>
+<path d="M1217 487 v30 q26 16 52 0 v-30" fill="#c8d9de" stroke="#567b89" stroke-width="2"/><ellipse cx="1243" cy="487" rx="26" ry="9" fill="#e1edf0" stroke="#567b89" stroke-width="2"/><path d="M1217 502 q26 16 52 0" fill="none" stroke="#567b89" stroke-width="2"/>
+<text x="1243" y="548" text-anchor="middle" class="detail">tasks · history · pgvector*</text>
+<path class="link" d="M790 322 Q790 370 561 409"/><text x="580" y="349" class="note">stage, don't execute</text><path class="link" d="M418 491 H365"/><path class="link" d="M206 579 V617 H903 V589"/><text x="532" y="609" class="note">explicit approval</text><path class="link" d="M1041 497 H1092"/><path class="link" d="M1223 321 V408"/><path class="link" d="M1151 419 Q1080 372 1151 321"/>
+<text x="60" y="692" class="tag">03 / REMINDERS</text>
+<rect x="410" y="712" width="318" height="92" rx="20" class="box"/><text x="569" y="749" text-anchor="middle" class="label">Reminder worker</text><text x="569" y="778" text-anchor="middle" class="detail">leased · bounded repeat · snooze</text>
+<rect x="56" y="712" width="286" height="92" rx="20" class="box"/><text x="199" y="749" text-anchor="middle" class="label">Telegram card</text><text x="199" y="778" text-anchor="middle" class="detail">done · snooze · dismiss</text>
+<path class="link" d="M1243 580 V758 H738"/><path class="link" d="M410 758 H352"/><path class="link" d="M199 712 V649 H55 Q27 649 27 320 V242 H46"/>
+<text x="840" y="832" class="sub">* Vector retrieval optional; lexical fallback supported.</text>
+</svg>

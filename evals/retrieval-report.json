@@ -1,0 +1,381 @@
+{
+  "synthetic_cases": 120,
+  "historical_events": 120,
+  "historical_reminders": 120,
+  "indexed_chunks": 360,
+  "metrics": {
+    "hybrid": {
+      "n": 24,
+      "recall@1": 0.958,
+      "recall@3": 1.0,
+      "mrr": 0.972
+    },
+    "dense": {
+      "n": 24,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+    },
+    "lexical": {
+      "n": 24,
+      "recall@1": 0.583,
+      "recall@3": 0.583,
+      "mrr": 0.583
+    }
+  },
+  "language": {
+    "en": {
+      "n": 12,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+    },
+    "fa": {
+      "n": 9,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+    },
+    "finglish": {
+      "n": 3,
+      "recall@1": 0.667,
+      "recall@3": 1.0,
+      "mrr": 0.778
+    }
+  },
+  "reminder_queries": [
+    {
+      "target": "Cedar Quay",
+      "query": "reminder for sending vessel routing example",
+      "language": "en",
+      "kind": "reminder",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": 1
+    },
+    {
+      "target": "Juniper Loom",
+      "query": "یادآوری پیگیری فلوچارت بیمه دوچرخه",
+      "language": "fa",
+      "kind": "reminder",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": 1
+    },
+    {
+      "target": "Mosaic Lantern",
+      "query": "reminder to review Turkish onboarding design",
+      "language": "en",
+      "kind": "reminder",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": 1
+    },
+    {
+      "target": "Violet Atlas",
+      "query": "reminder to send diabetes clinic simulation results",
+      "language": "en",
+      "kind": "reminder",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": 1
+    }
+  ],
+  "reminder_evidence_metrics": {
+    "n": 4,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "mrr": 1.0
+  },
+  "details": [
+    {
+      "target": "Cedar Quay",
+      "query": "Offshore wind vessels where wave conditions affect crew transfers",
+      "language": "en",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Cedar Quay",
+      "query": "اون موقعیت در اسکاتلند که باید مسیر کشتی تعمیر توربین بادی رو با موج دریا بهینه می‌کردیم",
+      "language": "fa",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Copper Orchard",
+      "query": "kar e pishbini forush supermarket va harab shodan moza",
+      "language": "finglish",
+      "kind": "event",
+      "hybrid": 3,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Copper Orchard",
+      "query": "banana spoilage forecast requested in January",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Ivory Circuit",
+      "query": "قراردادهای حقوقی اسکن‌شده و ارجاع اشتباه مدل به بندها",
+      "language": "fa",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Ivory Circuit",
+      "query": "legal contract retrieval with clause evidence",
+      "language": "en",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Ember Finch",
+      "query": "Flooded railway platform and emergency passenger evacuation",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Ember Finch",
+      "query": "اون پژوهش تخلیه مسافر ایستگاه قطار در سیل",
+      "language": "fa",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Juniper Loom",
+      "query": "bicycle theft insurance claims process map",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Juniper Loom",
+      "query": "kar e map kardan ravande khasarat dochar kheft e docharche",
+      "language": "finglish",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Willow Prism",
+      "query": "reconcile oncology appointments and duplicate hospital records",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Willow Prism",
+      "query": "یکی کردن نوبت‌های تکراری بیمارهای سرطان",
+      "language": "fa",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Granite Kite",
+      "query": "thermal energy storage scheduling and dynamic electricity prices",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Granite Kite",
+      "query": "کاهش هزینه برق گرمایش با تعرفه متغیر و محدودیت آسایش",
+      "language": "fa",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Silver Fern",
+      "query": "cold vaccine transport and expiration inventory",
+      "language": "en",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Silver Fern",
+      "query": "موجودی واکسن در زنجیره سرد داروخانه و تاریخ انقضا",
+      "language": "fa",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Mosaic Lantern",
+      "query": "accessibility for Turkish language onboarding",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Mosaic Lantern",
+      "query": "onboarding app amuzeshe loghat torki",
+      "language": "finglish",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Amber Harbour",
+      "query": "district coverage map for pickup repair technician capacity",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Amber Harbour",
+      "query": "نقشه ظرفیت تعمیرکار و پیک مناطق شهر",
+      "language": "fa",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Nimbus Vale",
+      "query": "industrial compressor sensor drift and predictive maintenance",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Nimbus Vale",
+      "query": "لرزش سنسور کمپرسور صنعتی و خرابی دستگاه",
+      "language": "fa",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Violet Atlas",
+      "query": "diabetes clinic patient waiting time simulation",
+      "language": "en",
+      "kind": "event",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Violet Atlas",
+      "query": "شبیه سازی رویداد گسسته زمان انتظار کلینیک دیابت",
+      "language": "fa",
+      "kind": "case",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": null
+    },
+    {
+      "target": "Cedar Quay",
+      "query": "reminder for sending vessel routing example",
+      "language": "en",
+      "kind": "reminder",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": 1
+    },
+    {
+      "target": "Juniper Loom",
+      "query": "یادآوری پیگیری فلوچارت بیمه دوچرخه",
+      "language": "fa",
+      "kind": "reminder",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 0,
+      "reminder_source_rank": 1
+    },
+    {
+      "target": "Mosaic Lantern",
+      "query": "reminder to review Turkish onboarding design",
+      "language": "en",
+      "kind": "reminder",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": 1
+    },
+    {
+      "target": "Violet Atlas",
+      "query": "reminder to send diabetes clinic simulation results",
+      "language": "en",
+      "kind": "reminder",
+      "hybrid": 1,
+      "dense": 1,
+      "lexical": 1,
+      "reminder_source_rank": 1
+    }
+  ],
+  "estimated_usd": {
+    "reserved": 0.00952815,
+    "settled": 0.0,
+    "unknown_spend": 0.00952815
+  }
+}

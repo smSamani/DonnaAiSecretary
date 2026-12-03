@@ -1,23 +1,33 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+## v2.0.0-beta.1 — 2026-12-03
 
-## [v3.0.0-beta.1] - 2026-07-06
+A complete rebuild of Donna AI Secretary for model-driven, human-reviewed personal assistance.
 
-### V3 Beta Features
-- **Clean Agent-first architecture**: Centralized `JobHunterAgent` orchestrates incoming messages using tool selection and explicit states.
-- **PostgreSQL memory**: Built a robust Postgres-backed data layer (SQLAlchemy + Alembic) mapping `User`, `ApplicationNote`, `Reminder`, and `TimelineEvent` entities.
-- **LangGraph workflows**: Implemented stateful workflows (`WorkflowRunner`, `ReminderGraph`, `ReminderActionGraph`) supporting pausing/resuming state for user interrupts (e.g. asking for missing time).
-- **Telegram UX**: Created pure transport-layer handlers parsing Telegram messages to standard `AgentRequest` objects and returning interactive HTML cards (`AgentResult`).
-- **Context Management**: The `ContextResolver` prioritizes explicit mentions and Telegram reply contexts above standard "active" memory to intelligently bind notes/reminders.
-- **save/read/reminder/mark done flows**:
-  - Save note: Persists free-form updates to job applications.
-  - Read memory: Retrieves stored context for user queries.
-  - Create reminder: Parses relative dates ("tomorrow at 10") into structured events with Telegram inline button confirmations.
-  - Mark done: Handles callback payloads to update reminder statuses.
+### Added
+- OpenAI Agents SDK runtime with configurable OpenAI-compatible model providers.
+- Durable semantic inventory of independent tasks, missing-field clarification, and multi-turn task drafts.
+- Authoritative agenda view for a local date and time period, with confirmed, tentative, unfinished, and historical records separated.
+- Nearby-reminder detection and alternative times; requested times stay unchanged unless the user chooses differently.
+- Raw conversation archive retrieval with timestamp/speaker filters and nearby evidence.
+- Linked case, contact, event, commitment and reminder context.
+- Optional hybrid search with OpenAI or Gemini embeddings; lightweight keyword-only deployment profile.
+- Experimental local ONNX embeddings/reranker adapters (not enabled in default CLI).
+- Typed interactive Telegram options, stable callback identity, reply anchors, per-chat serialized batching, card edits and reminder escalation.
+- Synthetic retrieval evaluation corpus and reproducible metrics.
 
-### Known Limitations
-- Testing environment runs in a simulated state (`aiosqlite`) and mocks third-party dependencies (like `langgraph` and `aiogram`) if they are absent to prevent breaking initial setup.
-- The AI dispatcher currently uses basic keyword matching routing pending the integration of the true LangChain AI routing node.
-- Semantic vector updates (`pgvector`) are schema-ready but depend on upcoming background workers to populate embeddings.
-- No actual V1 fallback mechanism remains.
+### Changed
+- Replaced the legacy LangGraph orchestration and SQLAlchemy layer with a bounded SDK tool interface and parameterized PostgreSQL domain repository.
+- All important state changes now go through validated server-generated proposal previews and transactional approval.
+- Reminder Done now completes directly and stops notifications; no redundant second approval required.
+- Reminder alerts have bounded repeats and a separate notice lifecycle.
+- Cost reservations, usage settlement and model configuration are explicit; prices remain operator-provided estimates.
+- README redesigned to include system architecture, illustrations, setup and honest beta limitations.
+
+### Verification
+- 158/158 offline tests passed against a new disposable PostgreSQL database; no live credentials or Telegram needed.
+- An isolated live Gemini smoke test and synthetic multi-turn/schedule regressions passed during development. These are not guarantees for every natural-language request.
+- Optional hybrid retrieval benchmark: 35/36 first-ranked case/event matches, 36/36 top three, and 4/4 reminder source matches on synthetic labeled queries.
+- Known limitations: no calendar/duration semantics, no legacy DB migration, incomplete live Telegram/voice qualification, and local ONNX adapters are not integrated in the default runtime.
+
+Previous implementation remains available at the `v1.0.0` Git tag and in repository history.

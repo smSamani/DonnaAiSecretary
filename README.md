@@ -1,203 +1,156 @@
-<div align="center">
+# Donna AI Secretary
 
-# 🕵️‍♀️ Donna — Personal AI Secretary
+<p align="center">
+  <img src="docs/assets/donna-banner.png" alt="Donna AI Secretary" width="100%">
+</p>
 
-**A production-grade, conversational AI agent that tracks your job applications, remembers every case, and proactively reminds you to follow up — all from Telegram, in English, Persian, or Finglish, by text or voice.**
+[![Release](https://img.shields.io/badge/release-v2.0.0--beta.1-8b5cf6)](https://github.com/smSamani/DonnaAiSecretary/releases)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![Tests](https://img.shields.io/badge/offline%20tests-158%20passing-15803d)
+![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
 
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-bounded_agent-1C3C3C)](https://langchain-ai.github.io/langgraph/)
-[![Gemini](https://img.shields.io/badge/LLM-Gemini_Flash-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-336791?logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
-[![Tests](https://img.shields.io/badge/tests-286_passing-2e7d32)](#-testing--quality)
-[![Status](https://img.shields.io/badge/status-live-2e7d32)]()
+Donna is a personal AI secretary for Telegram. It keeps your job-search notes, follow-ups, tasks and reminders connected, remembers earlier conversations, and asks before changing important records. Unlike a chat interface that loses track of details between messages, Donna keeps structured state alongside the conversation.
 
-</div>
+## What's new in v2.0.0-beta.1
 
----
+This is a ground-up rebuild of the original Donna, with the same purpose but a new runtime and storage architecture.
 
-Donna is not a chatbot with a prompt. She is a **bounded tool-calling agent** built on LangGraph: one LLM that sees the whole conversation, decides which of a set of allow-listed tools to use, **pauses for human approval before every write**, and composes a natural reply — all inside a hard-capped reasoning loop with durable state, idempotent writes, and a full audit trail.
+- **Agent runtime:** Replaced LangGraph orchestration with the OpenAI Agents SDK, bounded tool calls, provider-aware settings, and typed action proposals.
+- **Multi-task conversations:** Extract multiple independent reminders from one message; preserve separate task identities and request missing dates or times without discarding the other tasks.
+- **Agenda and scheduling:** Query confirmed, tentative, unfinished and historical reminders separately, using local dates and explicit time periods. Warn about nearby reminders and suggest another time without silently changing the requested time.
+- **Conversation memory:** Search earlier raw messages with source timestamps, speaker and date filters, neighboring context, and optional semantic retrieval.
+- **Grounded retrieval:** Exact names and aliases, normalized lexical search, optional vector retrieval, rank fusion, incremental indexing and clarification for ambiguous cases.
+- **Linked context:** Build a bounded knowledge-graph-like view of cases, contacts, events and commitments from actual database records, without inventing relationships.
+- **Telegram interaction:** Durable message deduplication, per-chat batching, reply anchoring, editable approval cards and model-generated choice prompts with server-validated callback buttons.
+- **Reminders:** Direct Done action, snooze and dismiss; bounded repeat notifications, leased background delivery and one active notification card.
+- **Safety and cost controls:** Scope isolation, transactional changes, explicit approval, second confirmation for destructive actions, configurable provider and API spending guard.
+- **Verification:** 158 offline tests passed against an isolated PostgreSQL database. Synthetic live-model evaluations and retrieval benchmarks supplement the deterministic suite.
 
-She runs live on a single Telegram poller, backed by PostgreSQL + pgvector, and delivers reminders **proactively** on their due date via a background worker — not just when you ask.
+See [CHANGELOG.md](CHANGELOG.md) for detailed changes and [EVALUATION.md](EVALUATION.md) for reproducible benchmark notes.
 
----
+<p align="center">
+  <img src="docs/assets/donna-day.png" alt="Illustrative view of Donna organizing the day" width="90%">
+</p>
 
-## ✨ What she does
+## Architecture
 
-| | Capability |
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Donna end-to-end architecture" width="100%">
+</p>
+
+The model interprets natural-language requests and selects tools. It cannot directly commit a database mutation. The runtime validates structured proposals, the Telegram controller presents the actual proposed changes, and a separate transactional writer processes the user's explicit approval.
+
+| Layer | Responsibilities |
 |---|---|
-| 📝 | **Tracks applications** — paste a job description or a note; an LLM extracts company, role, location, work-mode, status, contacts, requirements, and fit, and persists a structured case. |
-| 🔎 | **Finds the right case on its own** — "I heard back from the analyst role" resolves to the correct company via explicit name → reply context → alias → **pgvector semantic search** → LLM disambiguation. |
-| 🔁 | **Logs follow-ups** — emails, calls, interviews, and status changes append to a per-case timeline. |
-| ⏰ | **Proactive reminders** — Donna messages you on the due date/time with the task *and* a summary of the linked case. She also **suggests** reminders when a note implies a follow-up. |
-| ✋ | **Human-in-the-loop** — every create/update/close/delete is gated behind a scenario-specific approval card with typed buttons; destructive actions get an extra-cautious confirm. |
-| 🎙️ | **Voice input** — send a voice note; it's transcribed with Gemini and handled like text. |
-| 🌐 | **Trilingual** — understands English, Persian, and Finglish (Persian in Latin script), including casual time expressions ("emshab 10:27 shab", "farda 9 sobh"). |
-| 💬 | **Natural conversation** — remembers the thread; chats when you chat, acts only when you want an action. |
+| Telegram adapter | Private-chat allowlist, incoming text, optional transcription, message/card operations |
+| Conversation controller | Deduplication, bounded message batching, serialized turns, reply anchors, callback routing |
+| Agent runtime | Typed SDK tools, provider abstraction, scoped reads, semantic task inventory and clarification |
+| Context and retrieval | Recent turns, old conversation archive, case/entity links, lexical and optional dense retrieval |
+| Domain services | Typed case updates, task drafts, agenda views, approval preview, idempotency and version checks |
+| PostgreSQL | Authoritative case, reminder, event, message, task, audit and budget state; pg_trgm and pgvector extensions |
+| Reminder worker | Lease-based background delivery, retry limits, repeat policy, Done / Snooze / Dismiss |
 
----
+## How Donna behaves
 
-## 🏗️ Architecture
+An illustrative interaction (not a captured production conversation):
 
-```mermaid
-flowchart TD
-    U["📱 Telegram user<br/>(text · voice · button tap)"] --> TG
+> **You:** Tomorrow I need to get groceries, work on my proposal and call Alex at 10.
+>
+> **Donna:** I have the call at 10 ready for approval. What times should I set for shopping and the proposal?
+>
+> **You:** Shopping at 9 and the proposal at noon.
+>
+> **Donna:** Here are two separate reminder proposals, ready to review.
 
-    subgraph TRANSPORT["Transport — aiogram, single poller"]
-        TG["Handlers<br/>text · voice · callbacks"]
-        VOICE["🎙️ Voice → Gemini<br/>transcription"]
-        TG -.voice.-> VOICE --> TG
-    end
+Donna stores each task separately, and an unfinished draft can survive a restart. Asking about tomorrow's agenda reads the stored schedule rather than creating a new task. Canceled reminders do not appear as active appointments.
 
-    TG --> ADAPTER["JobHunterAgent adapter<br/>(flag-routed, safe fallback)"]
+If a requested reminder is within 30 minutes of another active or tentative reminder, Donna can suggest a nearby alternative. These are point-time reminders, **not calendar events with known durations**. Donna does not yet integrate with an external calendar or assert that a time slot is truly free.
 
-    subgraph AGENT["🧠 Bounded Tool-Calling Agent — LangGraph StateGraph"]
-        direction TB
-        CTX["context_retrieval<br/>history · active case · now()"] --> LLM
-        LLM["agent node<br/>Gemini + bind_tools"] -->|no tool| FINAL
-        LLM -->|read tool| EXEC
-        LLM -->|write tool| APPROVE["✋ approval_interrupt<br/>(HITL)"]
-        APPROVE -->|approve| EXEC["tool_execution<br/>idempotent + audited"]
-        APPROVE -->|reject| LLM
-        EXEC --> OBS["observation<br/>iteration++ · cap"] --> LLM
-        FINAL["final_response<br/>guardrail · persist"]
-    end
+### Human approval
 
-    ADAPTER --> AGENT
+New reminders and case changes are staged for review. The server calculates the proposal's actual contents and presents them in the Telegram card. Destructive operations require a second confirmation. The user can mark an existing reminder Done directly; it stops repeat notifications and updates the task once. A stale, repeated or foreign callback cannot approve an unrelated item.
 
-    subgraph TOOLS["🛠️ Allow-listed tools"]
-        RD["read_memory · list_inventory<br/>resolve_case · extract_application"]
-        WR["save_application · update_case<br/>close/delete_case · create_reminder<br/>reminder_action · clear_reminders"]
-    end
-    EXEC --> TOOLS
+### Memory and ambiguity
 
-    subgraph INTEL["🔬 Intelligence"]
-        EX["LLM extraction"]
-        CR["Smart case resolver<br/>alias · pgvector · LLM"]
-    end
-    TOOLS --> INTEL
+Donna combines a conversation window with a searchable message archive and structured case data. Retrieved text remains evidence rather than an instruction. Original messages are retained when bounded context omits older details. When an item cannot be identified confidently, Donna asks a clarifying question instead of silently writing to a guessed case.
 
-    subgraph DATA["🗄️ Persistence — PostgreSQL + pgvector"]
-        DB[("Jobs · Events · Contacts<br/>Reminders · Chunks 768-dim<br/>Action history · Timeline")]
-        CKPT[("AsyncPostgresSaver<br/>graph checkpoints")]
-    end
-    TOOLS --> DB
-    AGENT --> CKPT
+**Retrieval modes:** lexical-only is the lightweight configuration. The OpenAI or Gemini embedding adapters can be enabled independently of the language model for hybrid search. Experimental local ONNX adapters are included in source but are not wired into the default CLI and require separately provisioned models and compatible hardware. The small-server deployment profile uses lexical-only retrieval, so it does not receive the semantic benchmark performance of the optional embedding-enabled profile.
 
-    subgraph WORKER["⏰ Proactive delivery"]
-        W["asyncio worker<br/>due reminders · idempotent · sends only"]
-    end
-    W --> DB
-    W --> TG
+### Privacy and scope
+
+Every case, reminder, task and conversation read/write is scoped to an owner and chat. Keep the bot's user allowlist narrow. The model is not given shell execution, browser access or arbitrary HTTP tools. SDK tracing is disabled by default in the runtime. Users should understand that a configured cloud language model may process the content they send. No credentials, live database, production conversation, or model weights are distributed in this repository.
+
+## Getting started
+
+Requirements: Python 3.11+, PostgreSQL with `vector` (pgvector) and `pg_trgm` extensions, and your own Telegram bot token and language-model API key for live operation.
+
+```sh
+git clone https://github.com/smSamani/DonnaAiSecretary.git
+cd DonnaAiSecretary
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.lock
+cp .env.example .env
 ```
 
-**Design principles enforced in code**
+Create a fresh, isolated database under a restricted database user with the required extensions, then edit the local `.env` file. The following is an illustrative Gemini-only lexical profile; the key, token and allowed numeric Telegram IDs must be supplied privately.
 
-- **The LLM never writes the database.** It only emits tool calls; writes happen exclusively in the tool node, only after approval.
-- **Bounded loop.** A hard iteration cap (`DONNA_MAX_AGENT_ITERATIONS`) makes runaway reasoning impossible.
-- **Human-in-the-loop by construction.** Every write suspends the graph via a LangGraph `interrupt()` and resumes only on an explicit approve.
-- **Everything reversible.** Each capability sits behind an environment flag with a verified one-restart rollback to the previous behavior.
-
----
-
-## 🧰 Tech stack
-
-| Layer | Technology |
-|---|---|
-| **Language** | Python 3.11+ (async/await throughout) |
-| **Agent runtime** | [LangGraph](https://langchain-ai.github.io/langgraph/) `StateGraph` — nodes, conditional edges, `interrupt()` / `Command(resume=…)`, `AsyncPostgresSaver` checkpointing |
-| **LLM orchestration** | LangChain + `langchain-google-genai` |
-| **Model** | Google **Gemini Flash** (routing, extraction, conversation, audio transcription) with multi-key rotation & fallbacks |
-| **Database** | PostgreSQL + **pgvector** (768-dim embeddings for semantic case resolution) |
-| **ORM / migrations** | SQLAlchemy 2.0 (async) + Alembic |
-| **Validation** | Pydantic v2 (`with_structured_output`, tool-arg schemas) |
-| **Messaging** | aiogram 3.x (Telegram Bot API) — single long-poller; proactive worker only *sends* |
-| **Concurrency** | `asyncio` — background reminder worker, live typing indicators |
-| **Quality** | pytest (286 passing), deterministic scripted-LLM e2e tests, secret-scan, dependency-pin checks |
-
----
-
-## 🌟 Engineering highlights
-
-The decisions a reviewer tends to care about:
-
-- **Bounded tool-calling agent, not a prompt chain.** A real LangGraph state machine with typed state, conditional routing, an iteration cap, forced-stop, and a safe fallback to a simpler router if the agent LLM errors.
-- **Human-in-the-loop via native interrupts.** Writes suspend the graph and persist to `AsyncPostgresSaver`; a Telegram button tap resumes the exact thread. Callback data is length-bounded and separator-safe so it round-trips through Telegram's 64-byte limit without truncation.
-- **Idempotency + audit everywhere.** Every write derives a deterministic idempotency key and records a durable action-history row (pending → succeeded/failed), so duplicate approvals or retries never double-write.
-- **Smart case resolution.** Explicit → reply → active → alias → **pgvector cosine search** → LLM disambiguation, with conservative thresholds that *ask* rather than mis-update.
-- **Proactive delivery.** An `asyncio` worker wakes on an interval, finds due-and-undelivered reminders, and pushes a summary card — stamping a delivery marker exactly once, retrying safely on failure, never starting a second poller.
-- **Multimodal & multilingual.** Voice notes are transcribed by Gemini Flash-Lite; the agent is given the current local time and taught Finglish/Persian time words, so "emshab 10:27 shab" becomes a correctly UTC-stored reminder.
-- **Security-first.** Secrets are redacted from every log/response by pattern; a repo secret-scanner gates commits; all config is env-driven with no hardcoded credentials.
-- **Operable.** Flag-gated rollout, verified rollback, structured runbooks, and a live smoke process — the system was deployed and validated on production Python 3.11 with the real model and database.
-
----
-
-## 🔄 A message, end to end
-
-```
-User: "I emailed Steel Door to follow up — remind me friday at 2pm to call them"
-  │
-  ├─ agent sees history + current time, calls resolve_case  → matches the Steel Door case
-  ├─ proposes update_case(follow_up_email)                  → approval card  ✋ [Confirm][Cancel]
-  ├─ on Confirm → one JobEvent logged (idempotent, audited)
-  ├─ proposes create_reminder(task, 2026-…T14:00, job_id)   → approval card  ✋ [Confirm][Cancel]
-  └─ on Confirm → reminder stored; the worker delivers it Friday 2pm with a case summary
+```dotenv
+DATABASE_URL=postgresql://donna@localhost:5432/donna_v2
+DONNA_PROVIDER=gemini
+DONNA_MODEL=gemini-flash-lite-latest
+DONNA_EMBEDDING_PROVIDER=none
+DONNA_TIMEZONE=Europe/Istanbul
+DONNA_ENABLE_VOICE=false
+DONNA_ENABLE_LIVE_API=false
+DONNA_ENABLE_TELEGRAM=false
 ```
 
----
-
-## 📁 Project structure
-
-```
-app/
-├── transport/     Telegram handlers (text, voice, callbacks), delivery, typing indicator
-├── graphs/        donna_agent.py (bounded agent), agent_tools.py (tool registry), checkpointing
-├── agent/         request/result models, flag-routed adapter with safe fallback
-├── ai/            extraction, case_resolver, embeddings, audio transcription, LLM factory
-├── tools/         idempotent + audited write/read tools (save, update, close, delete, reminders…)
-├── presentation/  scenario approval cards, typed inline-button builders
-├── workers/       proactive reminder-delivery worker
-├── memory/        idempotency keys, action-history service, context resolver
-└── db/            SQLAlchemy models, repositories, Alembic migrations
-tests/             unit · integration · e2e (scripted-LLM) · transport · workers
+```sh
+python -m donna init-db
 ```
 
----
+When you have created the bot, configured its allowlist and key, and set actual provider pricing and a conservative daily budget, set `DONNA_ENABLE_LIVE_API=true` and `DONNA_ENABLE_TELEGRAM=true` in your local configuration and run:
 
-## 🧪 Testing & quality
+```sh
+python -m donna run
+```
 
-- **286 tests passing** — unit, integration, and deterministic end-to-end tests that drive the full agent with a scripted tool-calling LLM (no network), asserting DB state and idempotency rather than brittle wording.
-- **Native-interrupt tests** run on Python 3.11 to cover the real approve→resume path against a live checkpointer.
-- **Secret scanner** + **dependency-pin checks** run as part of the debug suite.
-- Validated live on production Python 3.11 with the real Gemini model and PostgreSQL, including a rollback gate for every feature flag.
+Do not point v2 at your legacy v1 database; there is no automated data migration. Use a fresh database or develop and test a migration separately. Never migrate or delete production data just to validate a release.
 
----
+## Tests and evaluation
 
-## ⚙️ Configuration (env-driven)
+The offline test command starts its own disposable, socket-only PostgreSQL instance (requires PG17 and pgvector; set `PG_BIN` on non-Homebrew systems). It does not call a cloud model or Telegram.
 
-| Flag | Purpose |
-|---|---|
-| `USE_DONNA_AGENT` | Enable the bounded tool-calling agent |
-| `REMINDER_WORKER_ENABLED` | Proactive reminder delivery |
-| `AUTO_REMINDER_SUGGESTIONS_ENABLED` | Suggest case-linked reminders from content |
-| `DONNA_MAX_AGENT_ITERATIONS` | Hard cap on the agent loop |
-| `DONNA_STREAMING_ENABLED` | Progressive reply streaming |
+```sh
+bash scripts/test-local.sh
+```
 
-Model, database, Telegram, and Gemini keys are supplied via environment variables — see `.env.example`.
+Verified for this release: **158 passed**. Tests cover schema, scope, retrieval wiring, stateful multi-task handling, agenda history, conflict warnings, reminder notification lifecycle, Telegram adapter behavior, typed proposals and SDK integration with deterministic scripted models.
 
----
+The embedding-enabled benchmark used 1,000 fictional cases, 1,000 historical events and 1,000 historical reminders (3,000 vectors). Among 36 labeled synthetic case/event queries, hybrid retrieval returned 35 correct at rank 1 and 36 within the top 3; all four tested reminder-evidence queries retrieved their intended source first. This development corpus is not an independent holdout or a claim of general accuracy. The lightweight lexical deployment is not represented by these metrics. See [EVALUATION.md](EVALUATION.md) for methodology, before/after measurements and caveats.
 
-<div align="center">
+Live test scripts and evaluation harnesses are intended for synthetic data only. They require separate opt-in, credentials and a disposable test database. They are not part of the offline suite.
 
-*Built as an exploration of production-grade agentic architecture: bounded reasoning, human-in-the-loop safety, and durable, auditable state.*
+## Beta limitations
 
-</div>
+- Natural-language extraction is model-dependent. Incorrectly inferred dates or times are still possible; review cards before approval.
+- The agenda is built from Donna's own reminder records, not a calendar. Duration-based conflict detection and external calendar synchronization are not yet implemented.
+- Local embedding/reranking adapters are experimental; small-memory systems should use lexical mode. Broader independent multilingual, long-conversation and temporal-conflict evaluation remains open.
+- Not every dialogue path has been verified against the live Telegram API. Optional voice transcription and token accounting against real invoices need more validation.
+- Inbound deduplication is at-most-once; a crash before the response can drop a turn. Telegram delivery is not transactionally atomic with PostgreSQL; a crash following a send can duplicate a reminder.
+- No migration from the legacy database, no streaming, and not all user content or UI controls are localized.
 
-## 📄 License
+## Repository layout
 
-The original source code and original project materials in this repository are licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+```text
+donna/       Runtime, domain logic, PostgreSQL schema and Telegram transport
+tests/       Deterministic and real isolated-database integration tests
+evals/       Synthetic retrieval corpus, evaluation harnesses and reports
+scripts/     Offline test runner and optional live smoke tests
+docs/assets/ Release artwork and architecture diagram
+```
 
-You may use, modify, and redistribute them only for noncommercial purposes. Commercial use, selling the project, charging for access, or using it as part of a paid product or service is not permitted.
+## License
 
-**Required attribution:** Copyright © Soroush Mohammadi Samani (smSamani). This attribution must remain with every copy, modified version, and redistribution.
-
-Third-party dependencies, datasets, APIs, trademarks, and other materials remain subject to their own licenses and terms.
+Copyright © Soroush Mohammadi Samani (smSamani). Distributed under the [PolyForm Noncommercial License](LICENSE). Attribution must remain with every copy, modification and redistribution.

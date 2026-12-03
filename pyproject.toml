@@ -1,35 +1,17 @@
-[project]
-name = "ai-secretary"
-version = "3.0.0"
-description = "JobHuntingAiSecretary V3"
-requires-python = ">=3.11"
-dependencies = [
-    "langchain",
-    "langchain-google-genai",
-    "google-genai",
-    "langgraph",
-    "langgraph-checkpoint-postgres",
-    "pydantic",
-    "pydantic-settings",
-    "sqlalchemy",
-    "alembic",
-    "aiogram",
-    "fastapi",
-    "uvicorn",
-    "asyncpg",
-    "psycopg2-binary",
-    "pgvector",
-    "greenlet",
-    "python-dateutil",
-    "aiosqlite"
-]
-
-[project.optional-dependencies]
-test = ["pytest", "pytest-cov", "pytest-asyncio"]
-
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
-
+[project]
+name = "donna-v2"
+version = "2.0.0b1"
+requires-python = ">=3.11"
+dependencies = ["openai-agents", "psycopg[binary]>=3.2", "aiogram>=3.20", "pydantic-settings", "numpy", "httpx"]
+[project.optional-dependencies]
+test = ["pytest", "pytest-asyncio"]
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["donna*"]
+[tool.setuptools.package-data]
+donna = ["schema.sql"]
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

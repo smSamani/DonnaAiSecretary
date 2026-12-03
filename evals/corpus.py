@@ -1,0 +1,48 @@
+"""Synthetic multilingual retrieval evaluation. No actual user data."""
+TARGETS = [
+("Cedar Quay", "Marine logistics analyst", "Aberdeen", "optimise offshore wind maintenance vessel routes and wave-height constraints", "In February the hiring manager asked for weather routing and crew transfer planning.", "Send a vessel routing example to Cedar Quay."),
+("Copper Orchard", "Retail demand analyst", "Bristol", "forecast supermarket perishables and promotion uplift using seasonal sales", "A January assessment requested a banana spoilage forecast.", "Submit the banana waste forecast."),
+("Ivory Circuit", "AI research analyst", "Cambridge", "evaluate multilingual retrieval for legal contracts and clause citations", "A February interview focused on hallucinated legal citations in scanned contracts.", "Prepare the scanned contract citation benchmark."),
+("Ember Finch", "Transport modelling analyst", "York", "pedestrian evacuation simulation for flood-prone rail stations", "An old interview requested a simulation of flooded railway platforms.", "Send the flood evacuation rail model."),
+("Juniper Loom", "Business systems analyst", "Amsterdam", "map insurance claims workflows, requirements and approval bottlenecks", "The recruiter asked for a process map for bicycle theft claims.", "Follow up on the bicycle insurance process map."),
+("Willow Prism", "Data quality analyst", "Leeds", "reconcile duplicate hospital appointment records with privacy-preserving matching", "The task was to reconcile mismatched oncology appointments.", "Finish the oncology appointment reconciliation."),
+("Granite Kite", "Energy optimisation analyst", "Glasgow", "minimise heating electricity costs under dynamic tariffs and indoor comfort limits", "A January panel asked about thermal storage and battery flexibility.", "Send the thermal storage scheduling example."),
+("Silver Fern", "Supply chain analyst", "Dublin", "optimise cold-chain vaccine inventory with expiry constraints", "The case concerned pharmacy stock spoilage during transport.", "Check cold-chain stock expiry assumptions."),
+("Mosaic Lantern", "Product analytics researcher", "Berlin", "measure accessibility and onboarding friction in a language learning app", "The design challenge was Turkish vocabulary onboarding and accessibility.", "Review Turkish language onboarding design."),
+("Amber Harbour", "Technical analyst", "Rotterdam", "schedule repair technicians by district capacity and customer pickup requests", "The hiring lead wanted a map-based district coverage dashboard.", "Share map-based technician coverage."),
+("Nimbus Vale", "Forecasting engineer", "Munich", "predict industrial compressor failures from vibration telemetry", "A November interview focused on sensor drift and preventative maintenance.", "Ask about compressor sensor drift."),
+("Violet Atlas", "Decision support analyst", "Nottingham", "improve appointment scheduling at a diabetes clinic using discrete event simulation", "The interviewer wanted waiting time and diabetic screening simulation.", "Send diabetes clinic simulation results."),
+]
+QUERIES=[
+(0,"Offshore wind vessels where wave conditions affect crew transfers","en","case"),
+(0,"اون موقعیت در اسکاتلند که باید مسیر کشتی تعمیر توربین بادی رو با موج دریا بهینه می‌کردیم","fa","case"),
+(1,"kar e pishbini forush supermarket va harab shodan moza","finglish","event"),
+(1,"banana spoilage forecast requested in January","en","event"),
+(2,"قراردادهای حقوقی اسکن‌شده و ارجاع اشتباه مدل به بندها","fa","event"),
+(2,"legal contract retrieval with clause evidence","en","case"),
+(3,"Flooded railway platform and emergency passenger evacuation","en","event"),
+(3,"اون پژوهش تخلیه مسافر ایستگاه قطار در سیل","fa","case"),
+(4,"bicycle theft insurance claims process map","en","event"),
+(4,"kar e map kardan ravande khasarat dochar kheft e docharche","finglish","event"),
+(5,"reconcile oncology appointments and duplicate hospital records","en","event"),
+(5,"یکی کردن نوبت‌های تکراری بیمارهای سرطان","fa","event"),
+(6,"thermal energy storage scheduling and dynamic electricity prices","en","event"),
+(6,"کاهش هزینه برق گرمایش با تعرفه متغیر و محدودیت آسایش","fa","case"),
+(7,"cold vaccine transport and expiration inventory","en","case"),
+(7,"موجودی واکسن در زنجیره سرد داروخانه و تاریخ انقضا","fa","event"),
+(8,"accessibility for Turkish language onboarding","en","event"),
+(8,"onboarding app amuzeshe loghat torki","finglish","event"),
+(9,"district coverage map for pickup repair technician capacity","en","event"),
+(9,"نقشه ظرفیت تعمیرکار و پیک مناطق شهر","fa","case"),
+(10,"industrial compressor sensor drift and predictive maintenance","en","event"),
+(10,"لرزش سنسور کمپرسور صنعتی و خرابی دستگاه","fa","case"),
+(11,"diabetes clinic patient waiting time simulation","en","event"),
+(11,"شبیه سازی رویداد گسسته زمان انتظار کلینیک دیابت","fa","case"),
+(0,"reminder for sending vessel routing example","en","reminder"),
+(4,"یادآوری پیگیری فلوچارت بیمه دوچرخه","fa","reminder"),
+(8,"reminder to review Turkish onboarding design","en","reminder"),
+(11,"reminder to send diabetes clinic simulation results","en","reminder"),
+]
+ROLES=["Data Analyst","Technical Business Analyst","Product Analyst","Operations Analyst","Research Analyst","AI Analyst"]
+LOCATIONS=["London","Bristol","Cambridge","York","Leeds","Amsterdam","Dublin","Berlin","Glasgow","Munich","Rotterdam","Nottingham"]
+TOPICS=["forecast quarterly electronic equipment sales","analyse generic insurance customer satisfaction","optimise office delivery schedules","monitor financial reporting quality","build dashboards for broadband subscriptions","model manufacturing staffing capacity","assess software onboarding completion","track supermarket price changes","evaluate language model costs","analyse medical inventory demand","model renewable energy demand","forecast train ticket sales"]

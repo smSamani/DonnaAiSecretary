@@ -22,6 +22,13 @@ from .ui import approval_keyboard
 
 log = logging.getLogger('donna.telegram')
 
+class BoundedMediaBuffer(io.BytesIO):
+    def write(self, data):
+        if self.tell() + len(data) > 8_000_000:
+            raise ValueError('Media exceeds download limit')
+        return super().write(data)
+
+
 
 def to_markup(kb: Keyboard | None, *, clear: bool = False):
     """clear=True gives an explicit EMPTY keyboard, which removes the buttons when editing."""
@@ -92,6 +99,15 @@ class AiogramTransport:
 
 def build_router(controller: Controller, settings):
     router = Router()
+    speech = None
+    if getattr(settings,'donna_enable_voice',False) and getattr(settings,'donna_transcription_backend','openai') == 'whisper_cpp':
+        from .speech import WhisperSpeech
+        speech = WhisperSpeech(model_path=settings.donna_whisper_model_path, language=settings.donna_whisper_language)
+    ocr_lock = asyncio.Lock()
+    registry = None
+    if getattr(settings,'donna_enable_mcpvault',False):
+        from .connectors import build_registry
+        registry = build_registry(settings)
 
     def inbound(m: Message, update: Update, text: str) -> InboundMessage:
         return InboundMessage(m.chat.id, m.from_user.id, m.chat.type, m.message_id, text,
@@ -99,8 +115,28 @@ def build_router(controller: Controller, settings):
 
     @router.message(F.text)
     async def handle_text(m: Message, event_update: Update):
-        if m.from_user:
-            await controller.on_message(inbound(m, event_update, m.text))
+        if not m.from_user:
+            return
+        if (m.text.split(maxsplit=1) or [''])[0].split('@',1)[0] == '/vaultstatus':
+            if not controller.is_authorised(m.from_user.id, m.chat.type):
+                return
+            if registry is None:
+                await m.answer('Vault status connector is not enabled.')
+                return
+            parts=m.text.split(maxsplit=1)
+            if len(parts)!=2:
+                await m.answer('Usage: /vaultstatus example.com')
+                return
+            from .types import Scope
+            try:
+                result=await registry.lookup(Scope(owner=str(m.from_user.id),chat=str(m.chat.id)), 'mcpvault', parts[1].strip())
+                status=result.get('status','unknown')
+                descriptions={'present':'Credential entry exists.', 'absent':'No matching credential entry.', 'unknown':'Credential status could not be verified.', 'not_available':'Vault status not available for that request.'}
+                await m.answer(descriptions.get(status,descriptions['unknown']))
+            except Exception:
+                await m.answer('Vault status unavailable.')
+            return
+        await controller.on_message(inbound(m, event_update, m.text))
 
     @router.message(F.voice)
     async def handle_voice(m: Message, event_update: Update):
@@ -113,18 +149,48 @@ def build_router(controller: Controller, settings):
             await m.answer('Please send a voice note shorter than two minutes.')
             return
         try:  # only transcription failures are reported as such
-            await asyncio.to_thread(controller.service.repo.reserve_budget, settings.donna_voice_reserve_usd, settings.donna_api_daily_budget_usd, settings.donna_timezone)
-            stream = io.BytesIO()
+            stream = BoundedMediaBuffer()
             await m.bot.download(m.voice, destination=stream)
-            client = AsyncOpenAI(api_key=settings.openai_api_key, max_retries=0)
-            transcript = await client.audio.transcriptions.create(model=settings.donna_transcription_model, file=('note.ogg', stream.getvalue(), 'audio/ogg'))
+            data = stream.getvalue()
+            if not data or len(data) > 8_000_000:
+                raise ValueError("audio size")
+            if speech is not None:
+                transcript_text = await speech.transcribe(data)
+            else:
+                await asyncio.to_thread(controller.service.repo.reserve_budget, settings.donna_voice_reserve_usd, settings.donna_api_daily_budget_usd, settings.donna_timezone)
+                async with AsyncOpenAI(api_key=settings.openai_api_key, max_retries=0) as client:
+                    transcript = await client.audio.transcriptions.create(model=settings.donna_transcription_model, file=('note.ogg', data, 'audio/ogg'))
+                transcript_text = transcript.text
         except Exception:
             await m.answer('Transcription unavailable. Please send text.')
             return
-        if not (transcript.text or '').strip():
+        if not (transcript_text or '').strip():
             await m.answer('I could not make out anything in that voice note.')
             return
-        await controller.on_message(inbound(m, event_update, transcript.text))
+        await controller.on_message(inbound(m, event_update, transcript_text))
+
+    @router.message(F.photo)
+    async def handle_photo(m: Message, event_update: Update):
+        if not m.from_user or not controller.is_authorised(m.from_user.id, m.chat.type):
+            return
+        if not getattr(settings,'donna_enable_ocr',False):
+            await m.answer('Image reading is disabled.')
+            return
+        if not m.photo or (m.photo[-1].file_size or 0) > 8_000_000:
+            await m.answer('Please send a smaller image.')
+            return
+        try:
+            from .image_reader import read_image, format_image_evidence
+            async with ocr_lock:
+                stream = BoundedMediaBuffer()
+                await m.bot.download(m.photo[-1], destination=stream)
+                evidence = await asyncio.to_thread(read_image, stream.getvalue(), languages=settings.donna_ocr_languages)
+            rendered = format_image_evidence(evidence)
+            for i in range(0,len(rendered),3900):
+                await m.answer(rendered[i:i+3900])
+            await m.answer('This is extracted image text only. Send an explicit message if you want me to act on it.')
+        except Exception:
+            await m.answer('Image reading unavailable. Please send text.')
 
     @router.callback_query()
     async def handle_callback(q: CallbackQuery, event_update: Update):

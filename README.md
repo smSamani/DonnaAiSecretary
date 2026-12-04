@@ -4,12 +4,22 @@
   <img src="docs/assets/donna-banner.png" alt="Donna AI Secretary" width="100%">
 </p>
 
-[![Release](https://img.shields.io/badge/release-v2.0.0-8b5cf6)](https://github.com/smSamani/DonnaAiSecretary/releases)
+[![Release](https://img.shields.io/badge/release-v2.1.0--alpha.1-8b5cf6)](https://github.com/smSamani/DonnaAiSecretary/releases)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
-![Tests](https://img.shields.io/badge/offline%20tests-158%20passing-15803d)
+![Tests](https://img.shields.io/badge/offline%20tests-189%20passing-15803d)
 ![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
 
 Donna is a personal AI secretary for Telegram. It keeps your job-search notes, follow-ups, tasks and reminders connected, remembers earlier conversations, and asks before changing important records. Unlike a chat interface that loses track of details between messages, Donna keeps structured state alongside the conversation.
+
+## Experimental multimodal and connector lab (v2.1.0-alpha.1)
+
+An engineering exploration, not a claim of a fully general autonomous assistant.
+
+- **Offline speech:** opt-in whisper.cpp + FFmpeg voice-note transcription; the text enters the existing Telegram task pipeline. Configure a model locally; an API key is not required for the local transcription.
+- **Offline image reading:** Tesseract extracts bounded text from a user-supplied PNG/JPEG. The result is displayed as untrusted evidence, never executed as an instruction. The image reader is OCR, not general visual reasoning.
+- **Scoped connectors:** an extensible typed read-only adapter registry. MCPVault's first adapter exposes only whether a credential entry exists for an operator-approved host, through an explicit Telegram command. It never returns login details or secrets to the agent. This is a mock-tested protocol integration, not a live vault connection.
+
+All three are disabled by default. See [speech](docs/speech.md), [image reading](docs/image-reader.md) and [connectors](docs/connectors.md) for setup, benchmarks and limitations. Heavy models run on the operator's machine, not a tiny production VPS.
 
 ## What's new in v2.0.0
 

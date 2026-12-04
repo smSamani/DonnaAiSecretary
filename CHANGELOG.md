@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.1.0-alpha.1 — 2026-12-04
+
+Experimental engineering showcase, kept separate from the v2.0.0 stable release.
+
+- Added optional offline whisper.cpp + FFmpeg speech-to-text for Telegram voice notes, with bounded media decoding and local model configuration.
+- Added optional local Tesseract screenshot reading for user-supplied images. Extracted text is displayed as evidence only, not executed.
+- Added an extensible typed read-only connector registry and an explicit, owner/chat-scoped MCPVault credential-presence command. No secrets are returned or persisted; mock protocol tested, not connected to a real vault.
+- Added adapter tests for authorization, OCR evidence isolation, local transcription routing and bounded downloads.
+- Synthetic benchmarks: 4.372-second English voice note transcribed in 2.126 seconds (190 MiB peak child RSS); five expected screenshot fields recovered in 0.189 seconds median (43.4 MiB peak CLI RSS).
+- Persian speech recognition, general visual reasoning, live Telegram and a live vault remain unverified. The optional heavy models are disabled by default. The existing production deployment has not changed.
+
 ## v2.0.0 — 2026-12-03
 
 A complete rebuild of Donna AI Secretary for model-driven, human-reviewed personal assistance.

@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     donna_enable_telegram:bool=False
     donna_transcription_model:str='gpt-4o-mini-transcribe'
     donna_enable_voice:bool=False
+    donna_transcription_backend:Literal['openai','gemini']='openai'
     # --- Telegram interaction (values are clamped again by donna.policy; see README) ---
     donna_enable_choices:bool=True            # model may ask tap-able clarification questions
     donna_choice_ttl_minutes:int=15           # lifetime of a question's option tokens
@@ -62,5 +63,6 @@ def telegram_startup_problems(s)->list[str]:
     if s.donna_provider=='gemini' and not s.gemini_api_key:p.append('GEMINI_API_KEY is required for DONNA_PROVIDER=gemini')
     if s.donna_embedding_provider=='openai' and not s.openai_api_key:p.append('OPENAI_API_KEY is required for DONNA_EMBEDDING_PROVIDER=openai (use gemini or none)')
     if s.donna_embedding_provider=='gemini' and not s.gemini_api_key:p.append('GEMINI_API_KEY is required for DONNA_EMBEDDING_PROVIDER=gemini')
-    if s.donna_enable_voice and not s.openai_api_key:p.append('OPENAI_API_KEY is required while DONNA_ENABLE_VOICE=true (transcription uses an OpenAI client)')
+    if s.donna_enable_voice and getattr(s,'donna_transcription_backend','openai')=='gemini' and not s.gemini_api_key:p.append('GEMINI_API_KEY is required for Gemini transcription')
+    if s.donna_enable_voice and getattr(s,'donna_transcription_backend','openai')=='openai' and not s.openai_api_key:p.append('OPENAI_API_KEY is required while DONNA_ENABLE_VOICE=true (transcription uses an OpenAI client)')
     return p

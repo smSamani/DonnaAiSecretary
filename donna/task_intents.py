@@ -184,7 +184,7 @@ meaning, paraphrases and explicit reply context to stable IDs. Echo the exact st
 inherit original day and zone. A time-only answer never supplies a new date. Do not restage a proposed
 task. Use correct only for an explicit change (clear an obsolete date/time slot if its replacement is unclear), cancel only at the user's request. Use new only for newly
 introduced tasks. Never copy a task or a time from history into a new task. Especially rejected/cancelled approvals are NOT commitments; a new request with no stated time must ask for the time, even if a previous similar task had one. Use case_query only for an
-explicitly linked job case. For changes to an already approved reminder route other for normal approval tools.
+explicitly linked job case. For changes to an already approved reminder route other for normal approval tools. Bulk requests to clear/cancel/delete ALL unfinished or pending reminders (including colloquial Persian such as همه کارامو پاک کن or هرچی کار انجام نشده دارمو پاک کن) must route other, not individual task changes. Do not require an individual task ID or task time for a bulk clear.
 For missing/ambiguous slots write a short specific question in the user's language; optionally specify 2-5
 genuinely helpful future date/time choices with offsets for ONE task. A list of answers can resolve several IDs.
 Use contextual ordering and stated parts of day when they disambiguate a clock; without enough context ask

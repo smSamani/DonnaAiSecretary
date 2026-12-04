@@ -292,3 +292,25 @@ async def test_duplicate_new_in_place_of_answer_is_repaired(task_repo, scope):
     assert latest[SHOP]['id'] == rows[SHOP]['id'] and latest[SHOP]['version'] == 2
     with task_repo.conn() as c:
         assert c.execute('SELECT count(*) AS n FROM task_intents').fetchone()['n'] == 3
+
+@pytest.mark.parametrize('text',['همه کارامو پاک کن','هرچی کار انجام نشده دارمو پاک کن','clear all my pending tasks'])
+async def test_bulk_clear_active_reminders_requires_confirmation(task_repo,scope,text):
+    from donna.types import Action
+    for task in ('First','Second'):
+        prop=task_repo.stage(scope,str(uuid4()),Action(kind='create_reminder',task=task,due=datetime.now(timezone.utc)+timedelta(days=2)))
+        assert task_repo.decision(scope,prop['id'],True)['status']=='applied'
+    rt=runtime(task_repo,[])
+    out=await rt.reply_ex(scope,str(uuid4()),text)
+    assert len(out.proposals)==1 and out.proposals[0]['action']['kind']=='clear_reminders'
+    assert len(task_repo.reminders(scope))==2
+    id=out.proposals[0]['id']
+    assert task_repo.decision(scope,id,True)['status']=='confirming'
+    assert len(task_repo.reminders(scope))==2
+    assert task_repo.decision(scope,id,True,True)['status']=='applied'
+    assert task_repo.reminders(scope)==[]
+
+def test_bulk_clear_does_not_match_negation_or_partial():
+    from donna.agent import explicit_bulk_clear
+    assert not explicit_bulk_clear('همه کارامو پاک نکن')
+    assert not explicit_bulk_clear('همه کارامو پاک کن به جز خرید')
+    assert not explicit_bulk_clear('Do not clear all my pending tasks')

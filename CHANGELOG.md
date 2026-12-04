@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.1 — 2026-12-04
+
+- Correct routing of explicit whole-message bulk cancellation requests in English and colloquial Persian. Stage a single confirmation card for pending reminders; preserve historical entries and unscheduled drafts.
+- Add optional Gemini voice transcription for Telegram, with bounded FFmpeg conversion, inline audio requests and provider-aware configuration. Voice stays disabled by default.
+- Add regression tests for the reported phrases and confirmation, plus mocked Gemini transcription success, empty and error paths.
+- 165 offline tests passed against disposable PostgreSQL. A synthetic English audio note succeeded against the live Gemini endpoint on the deployment server; Persian Telegram voice remains pending real-user validation.
+
 ## v2.0.0 — 2026-12-03
 
 A complete rebuild of Donna AI Secretary for model-driven, human-reviewed personal assistance.

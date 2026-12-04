@@ -4,12 +4,18 @@
   <img src="docs/assets/donna-banner.png" alt="Donna AI Secretary" width="100%">
 </p>
 
-[![Release](https://img.shields.io/badge/release-v2.0.0-8b5cf6)](https://github.com/smSamani/DonnaAiSecretary/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.1-8b5cf6)](https://github.com/smSamani/DonnaAiSecretary/releases)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
-![Tests](https://img.shields.io/badge/offline%20tests-158%20passing-15803d)
+![Tests](https://img.shields.io/badge/offline%20tests-165%20passing-15803d)
 ![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
 
 Donna is a personal AI secretary for Telegram. It keeps your job-search notes, follow-ups, tasks and reminders connected, remembers earlier conversations, and asks before changing important records. Unlike a chat interface that loses track of details between messages, Donna keeps structured state alongside the conversation.
+
+## What's new in v2.0.1
+
+- Bulk cancellation: explicit English and colloquial Persian requests to clear all active reminders now stage a single review card, with the existing destructive-action confirmation flow. Completed history and unscheduled drafts are preserved.
+- Optional Gemini voice transcription: Telegram OGG voice notes are converted locally to bounded mono MP3 and transcribed using the configured Gemini model. Enable only when you consent to sending audio to your model provider.
+- Verification: 165 offline tests passed; a synthetic English voice note was successfully transcribed through the Gemini API on the deployment server. Live Persian voice quality is not yet independently verified.
 
 ## What's new in v2.0.0
 
@@ -110,6 +116,8 @@ DONNA_ENABLE_TELEGRAM=false
 python -m donna init-db
 ```
 
+To enable optional Gemini voice transcription, install `ffmpeg` on the host and set `DONNA_ENABLE_VOICE=true` and `DONNA_TRANSCRIPTION_BACKEND=gemini`. The adapter uses `DONNA_MODEL` and `GEMINI_API_KEY`, with the existing daily budget reservation. Audio is sent inline to Gemini (maximum two minutes and 8 MB input); there is no persistent file upload. Voice remains off by default. With `DONNA_TRANSCRIPTION_BACKEND=openai`, use an OpenAI API key and the configured transcription model instead.
+
 When you have created the bot, configured its allowlist and key, and set actual provider pricing and a conservative daily budget, set `DONNA_ENABLE_LIVE_API=true` and `DONNA_ENABLE_TELEGRAM=true` in your local configuration and run:
 
 ```sh
@@ -126,7 +134,7 @@ The offline test command starts its own disposable, socket-only PostgreSQL insta
 bash scripts/test-local.sh
 ```
 
-Verified for this release: **158 passed**. Tests cover schema, scope, retrieval wiring, stateful multi-task handling, agenda history, conflict warnings, reminder notification lifecycle, Telegram adapter behavior, typed proposals and SDK integration with deterministic scripted models.
+Verified for this release: **165 passed**. Tests cover schema, scope, retrieval wiring, stateful multi-task handling, agenda history, conflict warnings, reminder notification lifecycle, Telegram adapter behavior, typed proposals and SDK integration with deterministic scripted models.
 
 The embedding-enabled benchmark used 1,000 fictional cases, 1,000 historical events and 1,000 historical reminders (3,000 vectors). Among 36 labeled synthetic case/event queries, hybrid retrieval returned 35 correct at rank 1 and 36 within the top 3; all four tested reminder-evidence queries retrieved their intended source first. This development corpus is not an independent holdout or a claim of general accuracy. The lightweight lexical deployment is not represented by these metrics. See [EVALUATION.md](EVALUATION.md) for methodology, before/after measurements and caveats.
 
@@ -137,7 +145,7 @@ Live test scripts and evaluation harnesses are intended for synthetic data only.
 - Natural-language extraction is model-dependent. Incorrectly inferred dates or times are still possible; review cards before approval.
 - The agenda is built from Donna's own reminder records, not a calendar. Duration-based conflict detection and external calendar synchronization are not yet implemented.
 - Local embedding/reranking adapters are experimental; small-memory systems should use lexical mode. Broader independent multilingual, long-conversation and temporal-conflict evaluation remains open.
-- Not every dialogue path has been verified against the live Telegram API. Optional voice transcription and token accounting against real invoices need more validation.
+- Not every dialogue path has been verified against the live Telegram API. Gemini voice transcription passed a synthetic English API test; real Telegram voice and broader Persian-language voice quality, plus token accounting against real invoices, need more validation.
 - Inbound deduplication is at-most-once; a crash before the response can drop a turn. Telegram delivery is not transactionally atomic with PostgreSQL; a crash following a send can duplicate a reminder.
 - No migration from the legacy database, no streaming, and not all user content or UI controls are localized.
 

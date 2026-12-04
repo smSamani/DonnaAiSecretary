@@ -19,6 +19,7 @@ from .reminders import ReminderNotifier
 from .store import PollerLock, TelegramStore
 from .transport import (DeleteUnavailable, EditUnavailable, Forbidden, Keyboard, NotModified, RetryAfter, TransportError)
 from .ui import approval_keyboard
+from .voice import transcribe_gemini
 
 log = logging.getLogger('donna.telegram')
 
@@ -116,15 +117,20 @@ def build_router(controller: Controller, settings):
             await asyncio.to_thread(controller.service.repo.reserve_budget, settings.donna_voice_reserve_usd, settings.donna_api_daily_budget_usd, settings.donna_timezone)
             stream = io.BytesIO()
             await m.bot.download(m.voice, destination=stream)
-            client = AsyncOpenAI(api_key=settings.openai_api_key, max_retries=0)
-            transcript = await client.audio.transcriptions.create(model=settings.donna_transcription_model, file=('note.ogg', stream.getvalue(), 'audio/ogg'))
-        except Exception:
-            await m.answer('Transcription unavailable. Please send text.')
+            if getattr(settings,'donna_transcription_backend','openai')=='gemini':
+                transcript_text = await transcribe_gemini(stream.getvalue(),settings.gemini_api_key,settings.donna_model)
+            else:
+                async with AsyncOpenAI(api_key=settings.openai_api_key, max_retries=0) as client:
+                    transcript = await client.audio.transcriptions.create(model=settings.donna_transcription_model, file=('note.ogg', stream.getvalue(), 'audio/ogg'))
+                transcript_text = transcript.text
+        except Exception as exc:
+            log.warning('Voice transcription failed (%s)',type(exc).__name__)
+            await m.answer('تبدیل صوت به متن انجام نشد؛ لطفاً دوباره ویس بفرست یا پیام را بنویس. / Transcription unavailable.')
             return
-        if not (transcript.text or '').strip():
+        if not (transcript_text or '').strip():
             await m.answer('I could not make out anything in that voice note.')
             return
-        await controller.on_message(inbound(m, event_update, transcript.text))
+        await controller.on_message(inbound(m, event_update, transcript_text))
 
     @router.callback_query()
     async def handle_callback(q: CallbackQuery, event_update: Update):
